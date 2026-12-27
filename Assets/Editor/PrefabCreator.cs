@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEditor;
 
-public static class PrefabCreator : EditorWindow
+public static class PrefabCreator
 {
     [MenuItem("Tools/Create Prefab From Selection")]
     public static void CreatePrefabFromSelection()
