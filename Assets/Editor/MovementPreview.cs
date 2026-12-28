@@ -9,8 +9,8 @@ internal sealed class MovementPreview : System.IDisposable
     internal struct Scenario
     {
         public float duration, turnTime, angle, stopTime, airControl;
-        public float jumpTime, hold, secondJumpTime;
-        public bool jump, secondJump, fastFall;
+        public float jumpTime, hold;
+        public bool jump;
         public int frequency;
     }
 
@@ -22,6 +22,11 @@ internal sealed class MovementPreview : System.IDisposable
         public bool reversing;
     }
 
+    internal MovementComponent Motion => motion;
+    internal JumpComponent Jump => jump;
+    internal int Count { get; private set; }
+    internal int Runs { get; private set; }
+    internal string Warning { get; private set; }
     private Scene scene;
     private MovementComponent motion;
     private JumpComponent jump;
@@ -44,12 +49,25 @@ internal sealed class MovementPreview : System.IDisposable
 
     internal Sample[] Calculate(MovementComponent source, Scenario scenario, bool conventional, Sample[] samples)
     {
+        Load(source);
+        if (conventional)
+            motion.KeepMomentumToDirectionChange = false;
+        int count = Mathf.CeilToInt(scenario.duration * scenario.frequency) + 1;
+        if (samples == null || samples.Length != count)
+            samples = new Sample[count];
+        Simulate(scenario, 1f / scenario.frequency, samples, count - 1, false);
+        return samples;
+    }
+
+    // The editor only reads from the real entity on selection and Revert.
+    internal void Load(MovementComponent source)
+    {
         bool hasJump = source.TryGetComponent(out JumpComponent original) && original.enabled;
         if (!motion || hasJump != (jump != null))
         {
             Dispose();
             scene = EditorSceneManager.NewPreviewScene();
-            var entity = new GameObject("Movement preview") { hideFlags = HideFlags.HideAndDontSave };
+            var entity = new GameObject("Movement preview") { hideFlags = HideFlags.HideInHierarchy | HideFlags.DontSave };
             SceneManager.MoveGameObjectToScene(entity, scene);
             motion = entity.AddComponent<MovementComponent>();
             if (hasJump)
@@ -57,50 +75,50 @@ internal sealed class MovementPreview : System.IDisposable
         }
 
         EditorUtility.CopySerializedManagedFieldsOnly(source, motion);
-        if (conventional)
-            motion.KeepMomentumToDirectionChange = false;
-        motion.InitializePreview();
         if (hasJump)
-        {
             EditorUtility.CopySerializedManagedFieldsOnly(original, jump);
+    }
+
+    /// <summary>Replays the temporary configuration using the actual runtime integration.</summary>
+    internal void Simulate(Scenario scenario, float dt, Sample[] samples, int maxSteps, bool stopAtRest = true)
+    {
+        Runs++;
+        Warning = null;
+        motion.InitializePreview();
+        if (jump != null)
             jump.InitializePreview();
-        }
 
-        int hz = scenario.frequency;
-        int count = Mathf.CeilToInt(scenario.duration * hz) + 1;
-        if (samples == null || samples.Length != count)
-            samples = new Sample[count];
-        samples[0].state = JumpState.Grounded;
+        int limit = Mathf.Min(maxSteps, samples.Length - 1);
+        int steps = Mathf.Min(limit, Mathf.CeilToInt(scenario.duration / dt));
+        Count = 1;
+        samples[0] = new Sample { state = JumpState.Grounded };
         Vector3 direction = Quaternion.AngleAxis(scenario.angle, Vector3.up) * Vector3.forward;
-        int launch = Mathf.RoundToInt(scenario.jumpTime * hz);
-        int second = Mathf.RoundToInt(scenario.secondJumpTime * hz);
-        int release = -1;
-        for (int i = 0; i < samples.Length - 1; i++)
+        int stop = Mathf.CeilToInt(scenario.stopTime / dt - 0.00001f);
+        int turn = Mathf.CeilToInt(scenario.turnTime / dt - 0.00001f);
+        int launch = Mathf.RoundToInt(scenario.jumpTime / dt);
+        int release = launch + Mathf.RoundToInt(scenario.hold / dt);
+        for (int i = 0; i < steps; i++)
         {
-            float t = (float)i / hz;
-            bool pressed = jump != null && scenario.jump &&
-                (i == launch || (scenario.secondJump && i == second));
-            if (jump != null)
-            {
-                if (pressed)
-                {
-                    jump.RequestJump();
-                    release = i + Mathf.RoundToInt(scenario.hold * hz);
-                }
-                if (i == release)
-                    jump.ReleaseJump();
-                if (scenario.fastFall && i >= release)
-                    jump.RequestFastFall();
-            }
+            bool pressed = jump != null && scenario.jump && i == launch;
+            if (pressed)
+                jump.RequestJump();
+            if (jump != null && scenario.jump && i == release)
+                jump.ReleaseJump();
 
-            Vector3 input = t >= scenario.stopTime ? Vector3.zero :
-                t >= scenario.turnTime ? direction : Vector3.forward;
+            Vector3 input = i >= stop ? Vector3.zero :
+                i >= turn ? direction : Vector3.forward;
             bool airborne = !motion.IsGrounded || (pressed && jump.CanJump);
             motion.SetHorizontalTargetVelocity(input * motion.MaxSpeed, airborne ? scenario.airControl : 1f);
-            Vector3 position = motion.PreviewStep(samples[i].position, 1f / hz);
+            Vector3 position = motion.PreviewStep(samples[i].position, dt);
+            if (!float.IsFinite(position.sqrMagnitude) || !float.IsFinite(motion.Velocity.sqrMagnitude))
+            {
+                Warning = "Simulação interrompida por valores não finitos. Confira resistência e multiplicadores.";
+                return;
+            }
+            Count++;
             samples[i + 1] = new Sample
             {
-                time = (float)(i + 1) / hz,
+                time = (i + 1) * dt,
                 position = position,
                 velocity = motion.Velocity,
                 voluntary = motion.VoluntaryVelocity,
@@ -111,7 +129,11 @@ internal sealed class MovementPreview : System.IDisposable
                 state = jump != null ? jump.State : motion.IsGrounded ? JumpState.Grounded :
                     motion.Velocity.y > 0f ? JumpState.Rising : JumpState.Falling
             };
+            if (stopAtRest && i >= launch && motion.IsGrounded &&
+                (scenario.jump || (i >= stop && motion.Velocity.sqrMagnitude < 1e-10f)))
+                return;
         }
-        return samples;
+        if (stopAtRest || steps * dt + 0.00001f < scenario.duration)
+            Warning = steps == limit ? "Limite de passos atingido." : "Fim do intervalo sem pouso ou parada.";
     }
 }

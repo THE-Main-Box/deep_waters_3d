@@ -1,6 +1,6 @@
 # Ajuste de salto em Deepwaters Descent
 
-Veja também [Movement Lab e conservação de momentum](MovementLab.md) para editar o salto e comparar trajetórias dentro do Unity Editor.
+Veja também [Movement Lab e conservação de momentum](MovementLab.md) para editar o salto e simular a trajetória dentro do Unity Editor.
 
 No Inspector e na aba Salto, use **Mostrar explicações** para consultar os efeitos e unidades abaixo de cada campo. **Abrir guia** abre este arquivo. Se a dificuldade estiver em acelerar no ar, ajuste Air Control no PlayerMovement. Para alterar a rapidez da curva no ar, ajuste Air Direction Change Multiplier no MovementComponent.
 

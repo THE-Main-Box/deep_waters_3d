@@ -1,60 +1,68 @@
 # Movement Lab e conservação de momentum
 
-## Quais objetos funcionam?
+## Fluxo de edição
 
-O Movement Lab aceita qualquer entidade que use `MovementComponent` com `CharacterController`. Pode ser um NPC, um veículo ou outro objeto controlado por scripts. `PlayerMovement`, câmera e Input System são dispensáveis. `JumpComponent` é opcional. Se estiver ausente ou desativado, a prévia ignora pedidos de salto.
+1. Abra **Tools → Deepwaters → Movement Lab** em Edit Mode. Selecione um GameObject da Hierarchy, um prefab do Project ou use o seletor circular do campo de objeto. A busca inclui o próprio objeto, pais e depois o primeiro filho compatível. Para hierarquias com vários motores, selecione diretamente o objeto que tem o componente desejado.
+2. Escolha **Velocidade**, **Salto** ou **Giro**. O eixo X mede segundos. Passe o cursor sobre a área para consultar as coordenadas. Os quadrados amarelos são os pontos disponíveis. Em janelas estreitas, o painel rolável fica abaixo do gráfico. Velocidade e Giro compartilham os campos de movimento. Salto mostra os parâmetros de lançamento e queda mesmo quando o modo selecionado não os usa. Outros ajustes de salto permite preparar saltos adicionais e Fast Fall, que não são executados neste cenário. As setas indicam o eixo de edição.
+3. Arraste um quadrado com o botão esquerdo ou edite o campo correspondente à direita. No ápice, a direção predominante dos primeiros pixels define o eixo até soltar. Consulte os tooltips dos campos. Modificadores e opções de visualização ficam nas seções recolhíveis.
+4. Confira a curva definitiva após soltar. **Apply** grava de uma vez os campos físicos editados nas três abas. O asterisco indica rascunho. **Revert** relê o alvo inteiro e descarta todas as alterações temporárias. A troca de entidade pede confirmação quando há edições pendentes. Para gravar antes da troca, continue editando, use Apply e selecione novamente o destino.
 
-Selecione a entidade ou um filho e clique em **Usar seleção**. Também é possível arrastar o componente até a barra da janela. Em Edit Mode o cenário envia comandos sintéticos, sem executar o piloto ou a IA. Ele testa deslocamento XZ e salto sobre piso plano. Em Play Mode, marque **Monitorar a entidade em tempo real (4 Hz)** se quiser consultar os dados. Por padrão a janela pausa o monitor e a simulação durante o jogo. A taxa do painel não limita a taxa de movimento.
+Funciona com qualquer entidade baseada em `MovementComponent` e seu `CharacterController`, incluindo NPCs. O salto exige `JumpComponent` habilitado no mesmo objeto. Um Rigidbody isolado ou um controlador próprio sem esses componentes não oferece os dados necessários. A ferramenta não depende do Player ou do Input System.
 
-Um Rigidbody, NavMeshAgent, Animator ou script que altera o Transform sozinho não fornece os dados desse pipeline. Não adicione MovementComponent a um objeto já controlado por outro motor só para observá-lo. Dois sistemas escrevendo a posição podem entrar em conflito.
+**Apply** usa SerializedObject com um grupo de Undo/Redo. Na instância, preserva overrides de prefab. Selecionar o asset e aplicar grava o próprio prefab, afetando instâncias que herdam esses campos. Prefabs imutáveis e Play Mode têm Apply desativado. Um vetor editado é gravado como campo inteiro. Undo/Redo recarrega o alvo quando o rascunho está limpo. Com alterações pendentes, o rascunho é mantido e a janela avisa. Use Revert após alterar valores pelo Inspector ou a gravidade do projeto. O rascunho é temporário e se perde ao fechar a janela ou recarregar o domínio.
 
-## Ajuste rápido
+## Como o gráfico calcula os parâmetros
 
-Para **mudar só a direção**, ligue **Keep Momentum To Direction Change** e deixe **Enable Turn Speed Loss** desligado. O personagem pode ganhar velocidade desde o primeiro passo da curva. O tempo do giro não é um tempo de espera para acelerar. Isso também vale em uma inversão de 180°.
+A seleção carrega somente os campos de movimento e salto numa cena de prévia isolada. Essa cópia é a configuração única dos campos e dos pontos. Cada gesto resolve um parâmetro, conserva os outros e gera a curva com o integrador do jogo. As posições de referência do gesto são as da simulação definitiva antes do arraste. Os pontos verticais de trecho usam o instante fixado ao iniciar o gesto e se reposicionam na nova curva após o cálculo. Trechos muito curtos podem não ter amostras suficientes para exibir um ponto intermediário. O resultado pode ficar entre amostras ou ser limitado. A mensagem no rodapé indica limites e cenários incompletos. Quando a inversão não é confiável, use os campos numéricos.
 
-O Inspector e o Movement Lab mostram a explicação de cada parâmetro logo abaixo do campo. **Mostrar explicações** alterna entre a vista guiada e a compacta. **Abrir guia** abre o Markdown correspondente. As opções de giro aparecem ao ligar a mudança de direção. Os campos de retenção só aparecem se a perda opcional estiver ativa.
-
-| O que você quer ajustar | Onde mexer | Como experimentar |
+| Gráfico e ponto | Arraste | O que muda e o que fica fixo |
 |---|---|---|
-| Demora para ganhar velocidade | Max Acceleration (m/s²) | Aumente. Com Max Speed 10 e Max Acceleration 50, são cerca de 0,2 s do repouso até o alvo sem resistência. |
-| Velocidade final baixa | Max Speed (m/s), Speed Multiplier e Drag | Confira X e Z. Drag positivo reduz a velocidade mesmo com o comando mantido. |
-| Demora para começar a virar | Direction Change Acceleration (°/s²) | Aumente para encurtar a rampa. Zero remove a rampa. |
-| A curva é larga | Direction Change Speed (°/s) | Aumente de 360 para 720. Se o giro for curto, ajuste também as rampas. |
-| Demora para terminar a curva | Direction Change Deceleration (°/s²) | Aumente para frear mais tarde ou use zero para parar o giro ao alinhar. |
-| Demora para parar ao soltar | Deceleration (m/s²) | Aumente a frenagem em X e Z. Mantenha Y em zero para não frear a queda. |
-| No ar, acelera pouco | Air Control em PlayerMovement | É o fator linear. Em Cenário, o controle equivalente só afeta a simulação. |
-| No ar, vira pouco | Air Direction Change Multiplier | Use 1 para girar como em solo. |
-| Quer perder velocidade em uma inversão | Enable Turn Speed Loss e Reverse Momentum Retention | Ligue a perda e reduza a retenção. Deixe Momentum Retention em 1 para preservar curvas normais. |
+| Velocidade · Aceleração | ↕ | Altera MaxAcceleration para atingir o módulo solicitado no instante marcado da arrancada. O alvo limita a velocidade nesse instante. |
+| Velocidade · Freio | ↕ | Ajusta Deceleration.z na descida da curva até o limite de desaceleração zero. Funciona mesmo sem parada no horizonte. |
+| Salto · Impulso | ↕ | Altera JumpSpeed pela altura durante a subida em Impulse e VelocityOverride. Preserva a frenagem e mantém a amostra na subida. |
+| Salto · Aceleração | ↕ | Em Sustained, altera JumpAcceleration durante o motor sem corte, frenagem, Apex Hang nem limites de subida. |
+| Salto · Queda | ↕ | Ajusta FallAcceleration pela altura no trecho descendente, mesmo sem pouso visível. Arraste para baixo para intensificar a queda. Aplicam-se as demais condições do ponto Pouso. |
+| Velocidade · Arrancada | ↔ | Calcula MaxAcceleration para atingir o patamar no tempo indicado, até o instante de soltar. Conserva MaxSpeed, arrasto e multiplicadores. |
+| Velocidade · Velocidade | ↕ | Calcula MaxSpeed para o módulo XZ indicado. O alcance depende da aceleração disponível até soltar. Sem patamar, fica no instante de soltar. |
+| Velocidade · Parada | ↔ | Calcula Deceleration.z a partir da velocidade ao soltar. Preserva X e Y. Exige parada observável e multiplicador de frenagem Z positivo. |
+| Salto · Ápice | ↕ | Calcula JumpSpeed para a altura pedida, mantendo JumpMultiplier, JumpDeceleration, gravidade e arrasto Y. MaxRiseSpeed positivo limita o lançamento. |
+| Salto · Ápice | ↔ | Calcula JumpDeceleration mantendo a velocidade inicial. Não compensa a gravidade com frenagem negativa. A altura também muda. |
+| Salto · Pouso | ↔ | Calcula FallAcceleration a partir da primeira amostra descendente. Preserva a subida. Zero é a queda mais lenta disponível. Requer pouso, MaxFallSpeed zero, motor encerrado e Apex Hang desligado. |
+| Salto · Motor | ↔ | Ajusta MaxJumpDuration em Sustained, preservando JumpAcceleration e TargetRiseSpeed. Com corte só aparece se o motor terminar antes do corte e os pontos forem distintos. |
+| Salto · Corte | ↔ | Com EnableJumpCut ligado simula um toque liberado no lançamento. MinJumpDuration adia o corte até o tempo escolhido, no mínimo um passo e até o ápice observado. JumpCutMultiplier e ReleaseDeceleration ficam fixos. |
+| Giro · Fim do giro | ↔ | Calcula DirectionChangeSpeed para o tempo desde o início do giro. Conserva as rampas angulares, o alvo e a aceleração linear. |
+| Giro · Retenção | ↕ | Com EnableTurnSpeedLoss e Mostrar retenção, calcula MomentumRetention ou ReverseMomentumRetention conforme a classificação inicial. Mantém o ângulo e o perfil angular. |
 
-**Teste de arrancada.** Em Cenário, use 60 Hz, giro de 90° em 0,1 s e sem salto. Com Max Speed 5, Max Acceleration 12, multiplicadores unitários e Drag zero, a velocidade chega a 1,2 m/s em 0,1 s e continua aumentando até 5 m/s por volta de 0,42 s, mesmo se o giro for lento. Compare com 0° no mesmo cenário. A linha cinza de comparação representa o controle clássico fazendo a mesma curva e pode perder velocidade ao frear um eixo e acelerar o outro.
+**Velocidade** parte do repouso com comando em +Z global até **Soltar em** (1 s). O gráfico mede o módulo, inclusive se SpeedMultiplier.z inverte a direção. Os pontos exigem aceleração efetiva positiva, alvo diferente de zero, arrasto Z não negativo e ausência de gravidade horizontal. Aumente a duração ou o tempo de comando se faltar espaço para atingir o patamar ou parar. Para sair de uma configuração com velocidade zero, edite o campo.
 
-## Primeira comparação
+**Salto** lança na origem, sem comando horizontal. Sem corte, mantém o comando até o fim. Impulse e VelocityOverride partem da mesma velocidade zero. Para editar o ápice, use multiplicador positivo, gravidade descendente, arrasto Y não negativo e desligue Apex Hang e Jump Cut. VelocityScale multiplica zero e por isso não gera impulso. Sustained usa aceleração e duração em vez de JumpSpeed. Limites verticais, arrasto, Apex Hang e outras configurações continuam na simulação mesmo se um ponto ficar indisponível.
 
-1. Selecione o objeto que contém `MovementComponent` ou um filho dele. Abra **Tools → Deepwaters → Movement Lab**. Para trocar de alvo, arraste o componente para a barra ou use **Usar seleção**. A janela mantém a referência enquanto outras seleções são feitas.
-2. Em **Movimento → Mudança de direção**, marque **Keep Momentum To Direction Change**. O valor inicial é desligado. A edição altera os campos serializados do componente, com suporte a Undo, Redo e overrides de prefab. Salve a cena ou o prefab se quiser conservar a edição. Para testar sem editar um objeto original, use uma cópia.
-3. Em **Cenário**, escolha 60 Hz, giro de 90° em 1 s e solte em 3 s. Desmarque o pedido de salto para isolar a curva. Ative **Comparar com controle clássico**. A linha cinza repete os mesmos comandos com a conservação desligada. As curvas se sobrepõem quando a opção no componente está desligada.
-4. Use **Reproduzir**, **Pausar**, **Início** ou arraste **Tempo**. O controle de 0,1× a 2× muda apenas a reprodução. O marcador âmbar indica a amostra mais próxima. Na vista superior X cresce para a direita e Z para cima. A seta verde representa o alvo efetivo e a âmbar a parcela voluntária. O comprimento é relativo ao maior dos dois vetores no instante selecionado. Os gráficos inferiores mostram altura em metros e módulo da velocidade XZ em m/s ao longo do tempo em segundos.
-5. Troque o giro para 180° e observe a velocidade. Para comparar as retenções, ative Enable Turn Speed Loss. Em **Salto**, altere o modo, sustentação ou corte. Em **Cenário**, programe um salto antes da curva para observar a autoridade aérea. As configurações de salto são detalhadas em [JumpComponent](JumpComponent.md).
-6. Ao editar, a janela mantém o último gráfico até uma pausa de 120 ms nos ajustes. Undo/Redo e **Recalcular** solicitam atualização no próximo ciclo do editor. Use **Recalcular** após mudanças externas, inclusive na gravidade. Em Play Mode, habilite o monitor para editar e acompanhar a entidade real. A edição de componentes nesse modo é temporária. O cenário sintético fica suspenso.
+**Giro** começa em +Z, muda o alvo após 1 s por padrão e mantém o novo comando até o fim. O ângulo de cenário vai de 5° a 180° (padrão 90°). O eixo vertical mede a mudança de rumo voluntária desde o início do giro. Para editar o fim, habilite KeepMomentumToDirectionChange e permita que a transição dure mais de um passo e termine no intervalo. A inversão pressupõe arrastos X e Z iguais, sem gravidade horizontal, aceleração não negativa e controle angular ativo. No modo de retenção o eixo exibe a porcentagem teórica conservada no arco observado, isolando a dissipação. O motor continua acelerando, por isso a porcentagem não equivale à velocidade final em m/s. Se o giro for interrompido ou cair no controle linear, volte à vista de ângulo.
 
-## Cenário da prévia
+### Relações inversas
 
-Os controles da aba Cenário pertencem à janela. Não são gravados no componente. A janela reutiliza uma cena de prévia isolada, reinicializa o estado a cada execução e libera a cena ao trocar de alvo, entrar em Play Mode ou fechar a ferramenta. Os gráficos reutilizam os pontos projetados até mudar a simulação ou o tamanho disponível. Com momentum desligado, a curva clássica seria idêntica e sua segunda simulação é dispensada. Copia somente os campos serializados de movimento e do salto habilitado. Não clona scripts de jogador, câmera, entrada, renderização ou outras entidades. A cópia começa em repouso na origem, em apoio. A componente de movimento da prévia é ativa mesmo que o componente de origem esteja desabilitado.
+Com passo h, arrasto d ≥ 0 e n passos, a integração de aceleração constante usa A = (1 − (1 + dh)⁻ⁿ)/d e B = (nh − A)/d. Com d zero, A = nh e B = n(n + 1)h²/2. A velocidade é v₀(1 + dh)⁻ⁿ + aA e a distância é v₀A + aB. A ferramenta isola a incógnita e remove os multiplicadores do eixo. Na altura, localiza o passo do ápice por busca binária na expressão fechada, no máximo 14 divisões, sem rodar trajetórias candidatas. O tempo do ápice usa a passagem por velocidade zero entre dois passos.
 
-| Controle | Padrão | Efeito na prévia |
-|---|---|---|
-| Frequência | 60 Hz | Passos de 1/30, 1/60 ou 1/120 s. |
-| Duração | 4 s | Entre 1 e 10 s. A última amostra completa o passo em andamento. |
-| Virar em | 1 s | Começa em +Z com alvo igual a MaxSpeed e troca a direção no primeiro passo a partir desse instante. |
-| Giro desde +Z | +90° | De −180° a +180°. +90° aponta para +X. Uma inversão exata usa o desempate descrito abaixo. |
-| Soltar direção | 3 s | Envia alvo zero. Se ocorrer antes da virada, prevalece a parada. |
-| Controle aéreo linear | 0,3 | De 0 a 1. Ao selecionar um PlayerMovement, lê seu airControl como ponto de partida. Não altera o script do jogador. |
-| Solicitar salto / Saltar em | ligado / 1,6 s | Pedido no passo mais próximo. Requer JumpComponent habilitado. |
-| Manter por | 0,3 s | Tempo da pressão de cada salto. Zero simula um toque. |
-| Segundo pedido | desligado / 2 s | Novo pedido sujeito a vagas, cooldown e buffer. Pedidos no mesmo passo contam uma vez. |
-| Pedir queda rápida | desligado | Solicita durante a descida após soltar, respeitando EnableFastFall. |
+Para o giro de θ graus em T segundos, T = θ/ω + kω, com k igual à metade da soma dos inversos das duas rampas. Rampa zero é instantânea e contribui zero. Usa a raiz menor para ω e limita T ao mínimo 2√(kθ). Para retenção final r entre 0 e 1, o valor salvo é r elevado a (ângulo de referência / θ), com referência de 90° ou 180°. A integração discreta, os multiplicadores e a perda que leva a velocidade abaixo de MinimumMomentumSpeed podem impedir que o ponto final coincida exatamente com o cursor.
 
-O simulador chama a mesma integração de movimento, gravidade, Drag e os mesmos eventos de salto usados em jogo. O único contato sintético é o piso horizontal em Y = 0. A posição prevista é a soma dos deslocamentos e fica limitada ao piso. Não há Move real nessa simulação. Escadas, paredes, teto, plataformas, dimensões da cápsula, obstáculos, comandos arbitrários, impulsos externos e outras interações da cena exigem Play Mode. A prévia usa o estado de apoio e o pedido explícito para estimar o controle linear aéreo. A troca de controle no passo de lançamento automático ou armazenado pode diferir da previsão feita por PlayerMovement.
+## Navegação, precisão e custo
+
+Arraste o fundo ou use o botão do meio para deslocar. A roda amplia em torno do cursor, Shift restringe a X e Ctrl a Y. Em **Limites dos eixos**, informe pares mínimo e máximo crescentes. Navegação manual desliga **Auto Fit**, que reenquadra a cada resultado definitivo. **Reset View** enquadra a curva atual sem mudar parâmetros ou simular. Duração, comando, ângulo, enquadramento e resoluções pertencem à janela.
+
+| Opção | Padrão | Intervalo e efeito |
+|---|---:|---|
+| Duração | 4 s | 0,5 a 15 s, horizonte do cenário. Início do giro e liberação vão de 0,1 s até 0,1 s antes do fim. |
+| Graph Resolution | 256 | 16 a 1024 pontos de desenho, no máximo as amostras disponíveis. |
+| Drag Resolution | 64 | 8 até Graph Resolution durante arraste. |
+| Grid Density | 8 | 2 a 20 divisões por eixo. |
+| Simulation Time Step | 0,01 s | 0,002 a 0,05 s por passo definitivo. Altera a integração e a precisão temporal. |
+| Preview Time Step | 0,02 s | 0 a 0,1 s. Zero ou valor menor que o definitivo mantém o passo normal. Passo maior mostra “Prévia aproximada”. |
+| Prévias/s | 30 | 1 a 60 atualizações físicas por segundo durante arraste de ponto, conforme disponibilidade do Editor. |
+| Max Simulation Steps | 4096 | 32 a 16384 passos. O primeiro limite entre duração e orçamento encerra a simulação. |
+
+Somente a curva visível é calculada. Alterar parâmetros físicos, cenário, aba, passo definitivo ou orçamento invalida o resultado. Update consome alterações pendentes juntas. Layout e Repaint não integram a física. Ao soltar o ponto, uma execução definitiva ignora o limite de prévias. Os buffers crescem conforme necessário e são reutilizados. Zoom, deslocamento, tamanho e resolução mudam a projeção. A grade tem rótulos em cache. Reduzir a resolução pode esconder detalhes entre pontos amostrados, sem afetar os valores físicos.
+
+A prévia usa o integrador, a gravidade global e os eventos de salto existentes. O único contato sintético é o piso plano em Y = 0. A cópia começa apoiada mesmo quando o motor de origem está desabilitado. A simulação encerra ao parar ou pousar, e o giro usa todo o intervalo. Verifique em Play Mode obstáculos, paredes, teto, cápsula, plataformas, impulsos externos, ações adicionais, Fast Fall e comandos reais do Player. A ferramenta não reproduz esses cenários nem monitora a entidade ao vivo.
 
 ## API e Inspector de MovementComponent
 
@@ -126,11 +134,6 @@ fator inversão = ReverseMomentumRetention ^ (graus percorridos / 180)
 
 Um passo sem giro tem fator um. Em uma curva de 45° com retenção 0,81, o fator acumulado sobre a velocidade de entrada é 0,9. Em uma inversão de 180° com retenção 0,25, é 0,25. Esses fatores descrevem apenas a dissipação. O motor continua acelerando a cada passo, portanto a velocidade observada pode ser maior. Ao dividir o mesmo arco em passos, o produto dos fatores se mantém. A velocidade e a posição medidas ainda dependem da amostragem dos comandos, resistência, frenagem, aceleração e contatos.
 
-### Receitas de verificação
+## Verificação
 
-- Curva livre. Use MaxSpeed 5, aceleração 12, Drag zero e retenção 1. Parta em +Z e vire 90° após um segundo. O módulo fica em 5 m/s durante a curva. Com as rampas padrão a transição dura 0,5 s.
-- Inversão. Use o mesmo cenário com 180°. O perfil padrão termina em 0,75 s. Com a perda desligada, mantenha 5 m/s também durante a inversão.
-- Salto. Programe o salto em 0,9 s e a curva em 1 s. A altura e a velocidade Y permanecem iguais às da referência clássica. O fator aéreo altera apenas a resposta angular.
-- Parada. Solte o comando durante a curva. A frenagem passa a seguir os eixos de Deceleration. Taxas de frenagem e Drag ambos nulos permitem inércia. Quando a velocidade física XZ chega ao repouso (até 0,00001 m/s), o sistema zera a parcela voluntária e descarta alvo angular, velocidade angular, sentido e inversão, inclusive no ar. Esse limite numérico não corta a velocidade Y nem apaga o comando. O próximo passo acelera normalmente se houver intenção de movimento. Minimum Momentum Speed só seleciona o tipo de controle durante o movimento.
-
-Execute **Window → General → Test Runner → EditMode → MovementDirectionTests**. A suíte compara 30, 60 e 120 Hz, retenção, impulsos, queda, parada, resistência, cópia da prévia, Undo e uma parede com e sem deslizamento lateral. A suíte JumpComponentTests cobre o salto separadamente.
+Em **Window → General → Test Runner → EditMode**, execute MovementLabTests para testar o rascunho, Undo/Redo, as inversões, limites, modos de salto e invalidação. MovementDirectionTests e JumpComponentTests cobrem as regras compartilhadas com o runtime.
