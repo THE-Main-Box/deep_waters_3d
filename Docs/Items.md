@@ -8,6 +8,7 @@ O Player da cena salva inicia com cinco posições. A primeira contém o objeto 
 |---|---|
 | 1 a 5 | Seleciona o slot. Um slot vazio deixa as mãos livres |
 | Botão direito | Ação primária do item atual. O sonar emite um ping |
+| Shift esquerdo + botão direito | ItemModifier com PrimaryUse. O sonar concentra o ping em cone 3D |
 | Botão esquerdo | Ação secundária do item atual. O sonar alterna o mapa superior e a vista 3D |
 | Tab | Abre ou fecha a organização de slots e libera ou restaura o cursor |
 | Clique esquerdo com inventário aberto | Seleciona uma posição |
@@ -99,3 +100,11 @@ InteractionComponent.DetectTarget consulta sem executar. CurrentTarget e Interac
 Abra **Assets/Input/PlayerControls.inputactions**, mapa **Player**. Interact, PrimaryUse e SecondaryUse são Button com o comportamento padrão. Selecione o binding e use Path ou Listen para alterar o controle. Para criar outra Action use o botão + do mapa, escolha o tipo e adicione o binding. Salve o asset e mantenha Generate C# Class habilitado no Inspector. O Input System gera PlayerControls.cs. Para uma ação nova exponha o evento ou valor correspondente em PlayerInputReader e conecte o controlador interessado. Para alterar apenas a tecla de uma ação existente não é necessário mudar o item ou o HUD. Overrides de execução devem atuar na mesma instância de PrimaryAction, SecondaryAction ou InteractAction exposta pelo leitor.
 
 O inventário não inclui coleta, descarte, empilhamento ou persistência. A configuração de interação ambiental é opcional e separada da barra de itens. Os componentes de teste de interação ficam apenas nos testes. O exemplo acima é opcional e não foi anexado a objetos do projeto.
+
+## Modificador de item
+
+A Action genérica **ItemModifier** já existe. Se estiver migrando uma cópia antiga, abra Assets/Input/PlayerControls.inputactions, selecione Player e procure ItemModifier. Somente se faltar, use **+** em Actions, crie ItemModifier como Button e adicione o binding Keyboard → Left Shift. Use Save Asset. No Inspector do arquivo mantenha Generate C# Class ligado e clique Apply. O Input System gera PlayerControls.cs. Preserve PrimaryUse no botão direito, SecondaryUse no esquerdo e Interact em E.
+
+PlayerInputReader expõe ItemModifierAction e ItemModifierHeld. PlayerItemController consulta o estado no pressionamento primário e chama ItemHolderComponent.PrimaryPressed(bool). O item lê Holder.PrimaryModified em OnPrimaryPressed. Soltar Shift depois do disparo não muda o ping. Outros itens podem consultar o mesmo estado e implementar IModifiedPrimary para informar ModifiedPrimaryDescription ao ItemHUD. O HUD usa os bindings reais. O fluxo secundário continua independente. Veja [Sonar](Sonar.md).
+
+Para alterar comandos em execução, use as Actions da instância do leitor. Desative a Action antes de PerformInteractiveRebinding, descarte a operação e restaure o estado da Action ao concluir ou cancelar. Use SaveBindingOverridesAsJson e LoadBindingOverridesFromJson em PlayerInputReader.Actions para exportar ou importar overrides. Não há menu nem gravação automática.

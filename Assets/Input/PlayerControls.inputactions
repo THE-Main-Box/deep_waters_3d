@@ -85,6 +85,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "ItemModifier",
+                    "type": "Button",
+                    "id": "1ad99086-fb58-4029-b35a-df00db18b4f9",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -283,6 +293,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "InventoryPointer",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3f196c3c-bd0d-4f0b-94eb-c6dd7aaecf2c",
+                    "path": "<Keyboard>/leftShift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ItemModifier",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

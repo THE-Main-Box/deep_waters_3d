@@ -31,6 +31,12 @@ public class PlayerInputReader : MonoBehaviour
     public InputAction PrimaryAction => controls.Player.PrimaryUse;
     /// <summary>Action secundária para consulta dos bindings.</summary>
     public InputAction SecondaryAction => controls.Player.SecondaryUse;
+    /// <summary>Asset da instância local para overrides e rebinds nativos do Input System.</summary>
+    public InputActionAsset Actions => controls.asset;
+    /// <summary>Modificador genérico da ação de item.</summary>
+    public InputAction ItemModifierAction => controls.Player.ItemModifier;
+    /// <summary>Estado do modificador no momento da consulta.</summary>
+    public bool ItemModifierHeld => ItemModifierAction.IsPressed();
     /// <summary>Comando primário atualmente pressionado.</summary>
     public bool PrimaryHeld => PrimaryAction.IsPressed();
     /// <summary>Comando secundário atualmente pressionado.</summary>

@@ -2,7 +2,60 @@
 
 ## Sonar equipado no Player
 
-Para usar o botão direito no ping e o esquerdo na troca de vista, siga [Itens equipados e interação](Items.md). Na SampleScene, o slot 1 equipa o filho Portable Sonar. SonarItem controla os componentes desse objeto por OnEquip e OnUnequip, incluindo a suspensão de Auto Ping quando guardado. SonarTestControls fica desativado durante a execução. Os atalhos abaixo servem para testes sem o adaptador.
+Na SampleScene, selecione a instância **Portable Sonar** sob o Player. Para montar outra instância, siga [Itens equipados e interação](Items.md). SonarItem ativa aquisição e HUD ao equipar e interrompe ambos ao sair. O botão direito emite, Shift esquerdo + direito força o modo direcional uma vez e o esquerdo alterna a vista. Soltar o botão mantém a onda. Se Directional Ping já estiver ativo, os dois comandos emitem na mesma direção.
+
+1. Em **Sonar Component → Data** ajuste **Range**. Experimente 150 m, 2048 direções, 128 por frame e **Propagation Speed** de 60 m/s. São 16 frames de coleta e 2,5 s para a frente alcançar o limite. Desmarque **Clear Memory On Ping** para acumular o mapa.
+2. No círculo de **Ping Origin**, selecione na aba de cena o ponto físico de emissão. Para mirar com o olhar, escolha a câmera em **Direction Reference** e use **Origin Forward**. Sem referência vale a pose do componente. Comece com Local Direction (0,0,1), Emission Angle 60.
+3. Em **Data → Ping visual**, ligue Show Ping Visual se quiser ver a onda sobre superfícies opacas. A câmera deve ser base URP com Universal Additional Camera Data e Render Graph. O componente visual é adicionado em execução sob demanda. Para limitar a uma câmera, use Add Component → Spatial Reveal Component e selecione Target Camera pelo círculo.
+4. Em **Sonar Renderer → Visual**, escolha Show Ping Ring e abra **Paleta de detecção do mapa**. Configure Terrain, Static Object, Movable Object, Entity, Unknown e Player. As cores existentes do mapa são migradas com ganho e opacidade 1. Em **Sonar HUD**, ajuste Render Resolution e Size.
+5. Entre no jogo. Direito dispara o ping, Shift esquerdo + direito força o cone uma vez, esquerdo alterna a vista. Os efeitos não precisam estar ligados para detectar. O equipamento continua recebendo as ações de [Itens](Items.md).
+
+## Controle independente da aparência
+
+- **Sonar Component → Data → Ping visual → Paleta de detecção no mundo** colore os impactos classificados apenas durante a passagem da frente. Use Detection Palette ativa essas cores. Desligue para usar Ping Color em toda a onda.
+- **Sonar Renderer → Visual → Paleta de detecção do mapa** controla os pontos e o jogador.
+- **Show Ping Sphere** desenha a esfera translúcida na vista Spatial pela interseção dos raios da câmera virtual com a esfera do ping. O cone mostra só a seção emitida. Sphere Opacity escala a opacidade. Cor, intensidade e fades são os do anel. A esfera representa o alcance nominal no mapa 3D, sem alterar a cena ou gerar novos impactos.
+
+
+| Onde | Ajustes e unidades |
+|---|---|
+| Sonar Component → Data → Ping visual (API Data.Reveal) | Show Ping Visual habilita somente a onda sobre a cena. Ping Intensity é o ganho RGB. Wave Thickness é a largura da frente em metros |
+| Ping visual → Ping Palette | Ping Color e Ping Opacity multiplicam seus alphas uma vez. A frente soma luz à cena sem encobrir a superfície. Wave Edge Softness suaviza a borda de chegada de 0 até metade da largura. Wave Falloff controla a queda radial do brilho |
+| Sonar Renderer → Visual → Anel animado do ping | Show Ping Ring, Ring Color, Ring Intensity e Ring Opacity independem da onda. Ring Thickness em pixels da textura. Ring Edge Softness de 0 (duro) a 1 (suave) |
+| Visual → Show Range Rings | Círculos métricos fixos separados por Range Ring Interval em metros. Independentes do anel animado e de Show Grid |
+
+**Tempo.** Propagation Speed em m/s sincroniza onda, anel e aparecimento dos pontos. A grade registra imediatamente cada impacto. Pontos e rótulos aguardam a chegada da frente pela distância 3D desde a origem capturada, mesmo com os efeitos ocultos. Um raio processado tarde aparece na coleta. A vida na memória conta desde a detecção, então configure as vidas acima de Range / Propagation Speed para exibir até os ecos distantes. A onda termina quando a borda traseira passa por Range, após (Range + Wave Thickness) / Propagation Speed segundos. Nenhum fragmento além de Range é iluminado. Anel e esfera usam o mesmo início, origem, velocidade e fim da onda. O raio nominal para em Range enquanto a borda traseira termina de passar. Não há iluminação persistente na região já percorrida. A onda só aparece quando a frente cruza a profundidade visível de um setor com impacto processado. Setores pendentes podem perder a frente se o orçamento for baixo. O anel representa o alcance nominal, inclusive onde não há superfícies. Ele é projetado no radar XZ, com origem mundial fixa e silhueta horizontal do cone quando direcional.
+
+**Transições.** Em Data → Ping visual, Ease In e Ease Out (segundos) usam SmoothStep na opacidade. CurrentPing fornece o mesmo raio, início, fim e envelope para onda, anel e esfera. O avanço permanece em metros por segundo para coincidir com os ecos. Cada zero elimina apenas aquela transição. Se a soma ultrapassar a duração, os tempos são reduzidos na mesma proporção. Show Ping Ring e Show Ping Sphere controlam cada vista. Tempos negativos ou não finitos viram zero. Velocidade e largura da onda têm mínimo de 0,01. Um ping novo substitui a animação anterior. CancelPing encerra os efeitos, ClearMemory remove apenas os pontos.
+
+**Composição.** Brilho multiplica RGB. Alpha da cor × opacidade define a cobertura base, seguida do fade. Valores acima de 1 são aceitos no brilho. Cores saturadas podem atingir o branco ou o limite de um canal em LDR. Não é necessário Bloom. A animação é desenhada atrás dos ecos e o indicador Player sobre eles.
+
+## Pontos e paleta
+
+As regras abaixo atuam na renderização dos dados existentes.
+
+1. O RGB de cada classe recebe Intensity individual e, para ecos, o ganho global. O alpha da classe recebe Opacity individual. A opacidade geral multiplica o alpha do eco e a força de detecção multiplica seu RGB. Player tem aparência própria.
+2. Fade Over Time habilita Point Fade In Duration e Point Fade Out Duration em segundos, ajustados à vida da categoria. Zero desliga a transição. A expiração continua a cargo da grade mesmo com ambos desligados.
+3. Fade By Horizontal Distance, Fade By Spatial Distance e Fade By Altitude são independentes. Cada fator é 1 menos a distância XZ, XYZ ou altura absoluta relativa dividida por Range, limitado entre zero e um. O produto tem piso Minimum Spatial Opacity. O filtro de altitude aplica seu corte ou atenuação depois desse piso. Nada disso modifica o eco.
+4. A aparência é atualizada na próxima renderização sem novas consultas físicas. As APIs abaixo substituem dados apenas no renderer chamado, mesmo se dois equipamentos compartilharem a configuração. ResetCategoryVisualData restaura a leitura do Inspector.
+
+```csharp
+// display é o SonarRenderer do equipamento.
+display.SetCategoryColor(SonarCategory.Terrain, new Color(0.1f, 0.5f, 1f, 1f));
+display.SetCategoryOpacity(SonarCategory.Terrain, 0.65f);
+display.SetCategoryIntensity(SonarCategory.Terrain, 0.7f);
+display.SetCategoryVisualData(SonarCategory.Entity,
+    new SonarCategoryVisualData(Color.red, opacity: 1f, intensity: 1.5f));
+var player = display.GetCategoryVisualData(SonarCategory.Player);
+display.ResetCategoryVisualData(SonarCategory.Unknown);
+
+// Detecção silenciosa com ecos visíveis.
+sensor.Data.Reveal.ShowPingVisual = false;
+display.Visual.ShowPingRing = false;
+sensor.Ping();
+```
+
+Exemplo de exploração com anel azul e onda branca. Use Range 60 m, Propagation Speed 30 m/s, transições de entrada 0,05 s e saída 0,2 s. Para ver apenas o anel, desligue Show Ping Visual. Para manter pontos entre pings, desmarque Clear Memory On Ping.
 
 ## Teste independente, sem arrastar referências
 
@@ -15,19 +68,19 @@ Para usar o botão direito no ping e o esquerdo na troca de vista, siga [Itens e
 
 ## O que o mapa mostra
 
-A vista compacta olha diretamente de cima. X positivo fica à direita e Z positivo para cima. A altura não desloca os pontos nessa vista. Com Relative Orientation, a frente horizontal da entidade fica para cima e o mapa gira ao redor dela. A seta central acompanha o rumo. O círculo marca o alcance e cada divisão da grade mede um quarto do alcance. O alcance físico é esférico, então um eco muito acima ou abaixo também pode sair de alcance.
+Por padrão a vista compacta olha diretamente de cima. X positivo fica à direita e Z positivo para cima. A altura não desloca os pontos nessa vista. Com Relative Orientation, a frente horizontal da entidade fica para cima e o mapa gira ao redor dela. A seta central acompanha o rumo. O círculo marca o alcance e cada divisão da grade mede um quarto do alcance. O alcance físico é esférico, então um eco muito acima ou abaixo também pode sair de alcance.
 
-A vista expandida usa perspectiva em terceira pessoa, centrada no emissor. O mouse continua controlando a câmera do jogo. View Reference permite escolher o Transform seguido. Sem referência, usa a câmera filha do portador ou, se não houver câmera, os ângulos fixos View Angles. Orbit Pitch acrescenta 18° à inclinação, Orbit Distance define a distância em múltiplos do alcance (1,45) e Field Of View define o campo vertical (76°). A vista 3D mostra somente os ecos. A grade espacial é invisível. Show Grid afeta apenas o minimapa. Essa vista reutiliza o mapa e não consulta a câmera da cena. As duas vistas mostram somente ecos armazenados dentro do alcance atual. Uma área vazia pode significar que nenhum raio chegou ali, inclusive por oclusão, e não garante passagem livre.
+Por padrão a vista expandida usa perspectiva em terceira pessoa, centrada em Self Root ou no emissor. O mouse continua controlando a câmera do jogo. View Reference permite escolher o Transform seguido. Sem referência, usa a câmera filha do portador ou, se não houver câmera, os ângulos fixos View Angles. Orbit Pitch acrescenta 18° à inclinação, Orbit Distance define a distância em múltiplos do alcance (1,45) e Field Of View define o campo vertical (76°). A vista 3D mostra os ecos e o indicador central. A grade espacial é invisível. Show Grid afeta apenas as projeções horizontais. Essa vista reutiliza o mapa e não desenha a geometria da cena. As duas vistas mostram somente ecos armazenados dentro do alcance atual. Uma área vazia pode significar que nenhum raio chegou ali, inclusive por oclusão, e não garante passagem livre.
 
 ## Aquisição
 
-**SonarData** contém a configuração serializável. **SonarComponent** emite e mantém a memória. A origem mundial, rotação, máscara, raiz ignorada, alcance e conjunto de direções ficam fixos durante a emissão. Os objetos do ambiente continuam sujeitos à simulação do jogo. O instante de cada impacto é o do frame em que foi medido.
+**SonarData** configura o equipamento. **SonarComponent** congela os dados da emissão aceita em **CurrentPing** (SpatialEmission). O Id é local e temporário. Origin = posição de PingOrigin + rotação × LocalOriginOffset em metros, ignorando escala. Orientation, Direction, Right e PlaneNormal são mundiais. StartTime usa segundos de jogo. Alcance, resolução, máscaras, orçamento, forma e parâmetros visuais numéricos ficam fixos durante a coleta. A paleta é uma referência viva. Os colliders são consultados no instante de cada raio.
 
 | Campo | Padrão | Efeito |
 |---|---:|---|
 | Range | 30 m | Distância máxima de cada consulta e raio exibido |
 | Resolution | 512 | Total de direções por emissão, de 1 a 65536 |
-| Rays Per Frame | 64 | Orçamento por frame, de 1 a 65536, ajustável durante a emissão |
+| Rays Per Frame | 64 | Orçamento por frame, de 1 a 65536, capturado no início |
 | Ping Interval | 1 s | Intervalo mínimo entre inícios automáticos. Pings manuais ignoram a espera |
 | Auto Ping | desligado | Emite assim que estiver livre e no prazo. Não enfileira emissões atrasadas |
 | Detection Mask | todas | Camadas físicas aceitas. Triggers são sempre descartados |
@@ -35,13 +88,27 @@ A vista expandida usa perspectiva em terceira pessoa, centrada no emissor. O mou
 | Rotate Samples Per Ping | ligado | Varia a orientação de forma determinística entre emissões |
 | Ignore Self | ligado | Filtra a hierarquia do emissor, incluindo colliders filhos |
 
-A esfera de Fibonacci distribui as alturas em faixas iguais e avança aproximadamente 137,51° por direção. O vetor de direções é reutilizado enquanto Resolution não mudar. Com os padrões, uma emissão ocupa oito Updates. Sem ping ativo não há consultas. Cada direção faz uma única consulta sem alocação e registra apenas o impacto válido mais próximo. O buffer permite filtrar colliders próprios sem emitir raios extras. Quando a consulta preenche as 64 entradas, o Unity não garante que o resultado inclua a superfície mais próxima. A direção é descartada e SaturatedRays aumenta. Reduza sobreposições ou restrinja a máscara nesses casos.
 
-**SonarClassifier** primeiro procura uma correspondência de tag, depois de camada. Em cada etapa examina o collider e sobe pelos pais. O objeto mais próximo tem prioridade e a primeira regra no mesmo objeto vence. Tags vazias ou inexistentes são ignoradas. Uma regra com tag e máscara oferece duas formas alternativas de corresponder. A regra inicial associa Player a Entity. Sem regra explícita, a ordem é CharacterController na hierarquia, TerrainCollider, Rigidbody ou ArticulationBody associado, objeto marcado Static e por fim Unknown. Isso identifica móveis parados, inclusive cinemáticos. Para plataformas movidas por Transform ou personagens sem controller, configure regras próprias. Nenhuma tag ou camada é criada. A categoria é gravada na captura. Para reclassificar tudo, limpe a memória e emita novamente.
+### Emissão 3D
+
+Directional Ping desligado usa a esfera. Ligado, concentra as amostras no cone de abertura total Emission Angle (0,1° a 360°). AngularSamples distribui as direções em anéis proporcionais ao ângulo sólido e reutiliza a distribuição. Dobrar a distância com a mesma resolução reduz a densidade sobre a esfera a aproximadamente um quarto.
+
+Direction Reference define a orientação independentemente de Ping Origin. Direction Mode aceita Local Direction, Origin Forward, Local Euler Angles, World Direction e Target Transform. O vetor nulo usa a frente de referência. X positivo inclina para baixo e Y positivo gira para a direita. O eixo vertical é preservado.
+
+### Detecção e bloqueio
+
+Uma consulta reutiliza um buffer de 64 impactos na união de Detection Mask e Blocking Mask (ambas inicialmente todas). O sensor descarta triggers e, com Ignore Self, a hierarquia própria. Self Root vazio usa o Rigidbody pai, CharacterController pai ou o próprio objeto. O SpatialSurface ativo mais próximo consultado no collider ou pai restringe as permissões de camada. Os três campos começam ligados.
+
+- Detectable autoriza gravar o impacto detectável mais próximo até a primeira barreira inclusive.
+- Blocks Reveal define a primeira barreira pela distância entre os impactos bloqueadores, mesmo fora de Detection Mask. Desligar Block Reveal On Hit dispensa o corte visual por distância, mantendo a regra de detecção.
+- Receives Reveal desliga ou permite a cor da superfície amostrada. Para excluir uma parte do casco, use colliders separados. É uma máscara por setor, sem identificação exata do material ou triângulo. Camadas fora das duas máscaras não fornecem dados para o shader.
+- Se o buffer encher, a ordem dos resultados é incerta. O raio é contabilizado como saturado, sem eco e sem autorização visual.
+
+**SonarClassifier** primeiro respeita Override Category do Spatial Surface ativo mais próximo. Depois procura uma correspondência de tag, depois de camada. Em cada etapa examina o collider e sobe pelos pais. O objeto mais próximo tem prioridade e a primeira regra no mesmo objeto vence. Tags vazias ou inexistentes são ignoradas. Uma regra com tag e máscara oferece duas formas alternativas de corresponder. A regra inicial associa Player a Entity. Sem regra explícita, a ordem é TerrainCollider ou MeshCollider com Terrain na hierarquia, CharacterController na hierarquia, Rigidbody ou ArticulationBody associado, objeto marcado Static e por fim Unknown. Isso identifica móveis parados, inclusive cinemáticos. Para plataformas movidas por Transform ou personagens sem controller, configure regras próprias. Nenhuma tag ou camada é criada. A categoria é gravada na captura. Para reclassificar tudo, limpe a memória e emita novamente.
 
 ## Memória
 
-**SonarPoint** guarda Position e Normal mundiais, Category, DetectionTime em segundos de jogo, Intensity de 0 a 1 (esta versão atenua de 1 até 0,5 no alcance máximo) e SourceId do collider atingido. EntityId vale apenas na execução atual. Não há cores nem referências persistentes nos ecos.
+**SonarPoint** guarda Position e Normal mundiais, Category, DetectionTime em segundos de jogo, Intensity de 0 a 1 (1 nos impactos diretos) e SourceId do collider atingido. EntityId vale apenas na execução atual. Não há cores nem referências persistentes nos ecos.
 
 **SonarGrid** usa um dicionário com chave floor(posição / CellSize) por eixo, inclusive em coordenadas negativas. Guarda a posição real do impacto, sem deslocar o mapa junto com o emissor.
 
@@ -57,24 +124,19 @@ Duas filas em ordem de detecção permitem expirar somente os pontos vencidos, i
 
 ## Visualização e custo
 
-**SonarRenderData** configura **SonarRenderer**. A paleta RGBA usa azul para Terrain, cinza para StaticObject, verde para MovableObject, vermelho para Entity, amarelo para Unknown e branco para Player, o indicador central. Mudar a paleta afeta inclusive pontos antigos. Point Size controla o diâmetro em pixels da textura. Opacity controla a transparência dos ecos. Fade Over Time usa a vida da categoria, Fade By Distance usa a distância atual em 3D e Show Grid alterna a grade. O modo Points usa discos. Voxels e Hybrid são reservados e também exibem Points. Voxel Size ainda não tem efeito.
+**SonarRenderData** configura **SonarRenderer**. A paleta RGBA usa azul para Terrain, cinza para StaticObject, verde para MovableObject, vermelho para Entity, amarelo para Unknown e branco para Player, o indicador central. Mudar a paleta afeta inclusive pontos antigos. Point Size controla o diâmetro em pixels da textura. Opacity controla a transparência dos ecos. Fade Over Time usa a vida da categoria, Fade By Spatial Distance usa a distância atual em 3D e Show Grid alterna a grade. O modo Points usa discos. Voxels usa cubos alinhados aos eixos do mundo com Voxel Size em metros. Hybrid soma ambos. Intensity controla o brilho. Player Size (8 pixels de textura) dimensiona a seta de orientação, limitada a um quarto da textura. A cor Player independe das categorias e da opacidade dos ecos.
 
-A textura pronta é reutilizada quando não há mudanças na vista, nas cores ou nos ecos nem esmaecimento em curso. A malha reúne os pontos em quads globais. Só é refeita ao mudar a versão da memória. O shader DeepWatersSonar calcula projeção, tamanho, cor e atenuação. Um comando desenha os ecos e, somente no minimapa, outro desenha os indicadores e a grade em RenderTexture privada. Não há geometria do sonar nas câmeras do mundo, oclusão por profundidade entre ecos ou GameObjects por ponto.
+A malha é refeita quando muda a memória ou o modo. Points usa 4 vértices por eco, Voxels 8 e Hybrid 12. A projeção, cores, intensidades e tamanhos são aplicados no shader DeepWatersSonar. O último desenho sobrepõe o marcador mesmo sem ecos nas duas vistas. A textura é reutilizada quando a imagem está estável. Não há GameObjects por ponto nem ordenação de transparência entre cubos. Use Points em mapas densos.
 
 **SonarHUD** gera Canvas, RawImage e texto somente durante o uso. Size é o tamanho compacto em pixels de tela (256), Screen Position mede margens esquerda e superior (20, 20), Opacity controla todo o HUD e Expanded Size é a fração do menor lado da tela (0,8). O minimapa atualiza até 20 vezes por segundo. A vista expandida acompanha a câmera a cada LateUpdate. Ambas suspendem a renderização quando ocultas. Isso não altera a coleta.
 
-Três ajustes independentes determinam o detalhe. Resolution aumenta os raios por ping. Cell Size menor separa impactos próximos e pode ocupar mais memória. Render Resolution muda apenas a textura quadrada, de 64 a 1024 pixels por lado, inicialmente 256. Alterar Render Resolution não muda a quantidade de raios nem a grade.
+Render Resolution regula a textura quadrada de 64 a 1024 pixels por lado (256 inicial). Dobrar o lado quadruplica os pixels. Não muda a quantidade de raios nem Cell Size. O texto mostra alcance, forma e abertura do último ping aceito, com estado e percentual da coleta. Antes do primeiro ping usa Data. A onda pode continuar após a coleta.
 
-## API e diagnóstico
 
-```csharp
-// sensor é um SonarComponent na entidade. hud é opcional.
-if (sensor.Ping())
-    Debug.Log("Emissão iniciada");
-hud.ToggleExpanded();
-hud.ToggleVisibility();
-```
+## Diagnóstico e limites
 
-Ping retorna false se o emissor estiver ocupado ou desativado. CancelPing interrompe a emissão sem apagar os ecos ou o progresso parcial. ClearMemory limpa somente a grade. Para manter o mapa vazio, desligue Data.AutoPing e cancele antes de limpar. Consulte IsPinging, PingProgress, RaysProcessed, StoredPoints, SaturatedRays, PingOrigin e Grid.Points. SonarRenderer.Render devolve uma textura de propriedade do renderer. SonarTestControls usa o teclado do Input System sem editar Input Actions.
+Consulte IsPinging, RaysProcessed, RaysRemaining, PingProgress, SaturatedRays, DetectedPoints e StoredPoints. CurrentPing.RadiusAt(Time.time) fornece o raio nominal mesmo sem onda visível. IsRevealing indica o efeito do mundo. Os Gizmos do emissor mostram origem, alcance, formato, pontos e limites. Show Classification Debug mostra a última regra aplicada.
 
-Em Scene, selecione o emissor com Gizmos ligados. Show Range desenha o alcance atual, Show Origin marca a última origem e Show Points mostra os ecos em memória. Desligue Show Points para evitar custo de debug em mapas densos. A versão inicial não simula tempo de propagação, reflexão, refração, salvamento ou navegação de câmera independente.
+O efeito URP usa uma passagem de profundidade por onda ativa, com limite de quatro ondas globais. Oclusão aproximada por setor e plano tangente local, com correção máxima de 5 m. Silhuetas estreitas, colliders móveis e materiais transparentes sem profundidade podem apresentar lacunas. A textura de bloqueio é reutilizada. A falta de suporte gráfico não impede o mapeamento. Os pontos continuam independentes. Não há reconstrução de terreno, contatos secundários ou iluminação após a passagem da frente.
+
+Compact View e Expanded View escolhem Radar, Spatial ou Vertical Profile. O perfil lateral usa a frente do observador à direita. Show Relative Altitude e Show Distance anotam impactos por collider com limite de Max Markers. Distance Display Mode escolhe XZ ou 3D. Enable Altitude Filter usa a diferença de Y entre o ponto e o observador sem alterar a memória. Use hud.ViewMode para trocar a projeção atual.

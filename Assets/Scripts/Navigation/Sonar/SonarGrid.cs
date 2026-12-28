@@ -22,6 +22,8 @@ public sealed class SonarGrid
         }
     }
 
+    internal Dictionary<Vector3Int, LinkedListNode<SonarPoint>>.ValueCollection Nodes => cells.Values;
+
     private Vector3Int Key(Vector3 position) => Vector3Int.FloorToInt(position / size);
 
     /// <summary>Aplica dimensões e expira os pontos antes de inserir as amostras do frame.</summary>
@@ -66,6 +68,9 @@ public sealed class SonarGrid
         if (cells.TryGetValue(key, out var node))
         {
             if (!data.RefreshExistingPoints) return;
+            // A renovação da mesma célula não apaga um eco já conhecido.
+            if (node.Value.SourceId.Equals(point.SourceId))
+                point.RevealDelay = Mathf.Min(point.RevealDelay, Mathf.Max(0,node.Value.VisibleFrom-point.DetectionTime));
             node.List.Remove(node);
         }
         else

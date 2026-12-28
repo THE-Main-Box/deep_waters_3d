@@ -18,3 +18,10 @@ public interface IUsableItem
     /// <summary>Finaliza o comando secundário, inclusive durante a troca de item.</summary>
     void OnSecondaryReleased();
 }
+
+/// <summary>Legenda opcional para itens com ação alternativa pelo modificador.</summary>
+public interface IModifiedPrimary
+{
+    /// <summary>Nome da ação modificada sem teclas fixas.</summary>
+    string ModifiedPrimaryDescription { get; }
+}

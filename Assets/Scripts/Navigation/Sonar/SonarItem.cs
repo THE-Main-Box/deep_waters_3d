@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>O sonar portátil possui emissor, mapa e apresentação no próprio objeto.</summary>
 [DisallowMultipleComponent, RequireComponent(typeof(SonarHUD))]
-public sealed class SonarItem : ItemComponent, IUsableItem
+public sealed class SonarItem : ItemComponent, IUsableItem, IModifiedPrimary
 {
     private SonarComponent sonar;
     private SonarRenderer display;
@@ -11,6 +11,8 @@ public sealed class SonarItem : ItemComponent, IUsableItem
 
     /// <summary>Descrição da emissão manual.</summary>
     public string PrimaryDescription => "Ping";
+    /// <summary>Variante de emissão usada pelo modificador genérico.</summary>
+    public string ModifiedPrimaryDescription => "Ping direcional";
     /// <summary>Descrição da próxima alternância de visualização.</summary>
     public string SecondaryDescription => hud && hud.Expanded ? "Collapse View" : "Expand View";
 
@@ -48,7 +50,11 @@ public sealed class SonarItem : ItemComponent, IUsableItem
     }
 
     /// <summary>Solicita uma emissão instantânea.</summary>
-    public void OnPrimaryPressed() => sonar.Ping();
+    public void OnPrimaryPressed()
+    {
+        if (Holder && Holder.PrimaryModified) sonar.PingDirectional();
+        else sonar.Ping();
+    }
     /// <summary>Soltar não cancela uma emissão.</summary>
     public void OnPrimaryReleased() { }
     /// <summary>Alterna a visualização da mesma memória espacial.</summary>

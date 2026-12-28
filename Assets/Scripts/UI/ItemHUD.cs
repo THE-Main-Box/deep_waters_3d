@@ -7,7 +7,7 @@ public sealed class ItemHUD : MonoBehaviour
 {
     private ItemHolderComponent holder;
     private PlayerInputReader input;
-    private string primary, secondary, primaryLine, secondaryLine;
+    private string primary, secondary, primaryLine, secondaryLine, modified, modifiedLine;
     private bool dirty;
 
     /// <summary>Legenda primária formatada para o binding ativo.</summary>
@@ -46,7 +46,11 @@ public sealed class ItemHUD : MonoBehaviour
         var usable = holder.CurrentItem as IUsableItem;
         var first = usable?.PrimaryDescription;
         var second = usable?.SecondaryDescription;
-        if (!dirty && primary == first && secondary == second) return;
+        var alternate = (usable as IModifiedPrimary)?.ModifiedPrimaryDescription;
+        if (!dirty && primary == first && secondary == second && modified == alternate) return;
+        modified = alternate;
+        modifiedLine = string.IsNullOrEmpty(alternate) ? "" :
+            $"{input.ItemModifierAction.GetBindingDisplayString()} + {input.PrimaryAction.GetBindingDisplayString()} — {alternate}";
         dirty = false;
         primary = first;
         secondary = second;
@@ -73,7 +77,7 @@ public sealed class ItemHUD : MonoBehaviour
         var icon = data ? data.Icon : null;
         float w = Mathf.Min(380, Screen.width - 16);
         float x = Screen.width - w - 8, y = 12;
-        GUI.Box(new Rect(x, y, w, 88), GUIContent.none);
+        GUI.Box(new Rect(x, y, w, string.IsNullOrEmpty(modifiedLine) ? 88 : 108), GUIContent.none);
         if (icon)
         {
             DrawIcon(icon, new Rect(x + 10, y + 16, 56, 56));
@@ -83,6 +87,8 @@ public sealed class ItemHUD : MonoBehaviour
         GUI.Label(new Rect(x + 10, y + 7, w - 16, 22), data ? data.ItemName : item.name);
         GUI.Label(new Rect(x + 10, y + 32, w - 16, 22), primaryLine);
         GUI.Label(new Rect(x + 10, y + 55, w - 16, 22), secondaryLine);
+        if (!string.IsNullOrEmpty(modifiedLine))
+            GUI.Label(new Rect(x + 10, y + 78, w - 16, 22), modifiedLine);
     }
 }
 

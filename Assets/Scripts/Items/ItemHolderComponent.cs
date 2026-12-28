@@ -59,10 +59,17 @@ public sealed class ItemHolderComponent : MonoBehaviour
     /// <summary>Solta comandos e remove a instância sem destruí-la.</summary>
     public void UnequipItem() => EquipItem(null);
 
+    /// <summary>Modificador capturado na pressão, válido até a liberação.</summary>
+    public bool PrimaryModified { get; private set; }
+
     /// <summary>Inicia a ação primária se ainda não estiver ativa.</summary>
-    public void PrimaryPressed()
+    public void PrimaryPressed() => PrimaryPressed(false);
+
+    /// <summary>Inicia uma variante da ação sem conhecer o equipamento ou dispositivo.</summary>
+    public void PrimaryPressed(bool modified)
     {
         if (switching || primary || CurrentItem is not IUsableItem item) return;
+        PrimaryModified = modified;
         primary = true;
         item.OnPrimaryPressed();
     }
@@ -73,6 +80,7 @@ public sealed class ItemHolderComponent : MonoBehaviour
         if (!primary) return;
         primary = false;
         (CurrentItem as IUsableItem)?.OnPrimaryReleased();
+        PrimaryModified = false;
     }
 
     /// <summary>Inicia a ação secundária se ainda não estiver ativa.</summary>

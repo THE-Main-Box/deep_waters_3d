@@ -187,7 +187,7 @@ Light:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingLayerMask: 1
-  m_Lightmapping: 4
+  m_Lightmapping: 2
   m_LightShadowCasterMode: 0
   m_AreaSize: {x: 1, y: 1}
   m_BounceIntensity: 1
@@ -363,6 +363,198 @@ MonoBehaviour:
   apexThreshold: 1
   apexAccelerationModifier: 0.5
   maxApexDuration: 0.1
+--- !u!114 &1611556232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1611556250}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00e18a3cf6004dab9ef43ace20d400c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SonarHUD
+  Size: 256
+  ScreenPosition: {x: 20, y: 20}
+  RelativeOrientation: 0
+  ViewAngles: {x: 35, y: 35}
+  ViewReference: {fileID: 0}
+  OrbitPitch: 18
+  OrbitDistance: 1.45
+  FieldOfView: 76
+  ExpandedSize: 0.8
+  Opacity: 0.95
+  RenderResolution: 256
+  Visible: 0
+  Expanded: 0
+--- !u!114 &1611556233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1611556250}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bbb601f030d4335a7abb239f6e1fdd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SonarRenderer
+  Visual:
+    ColorPalette:
+      Terrain: {r: 0.15, g: 0.55, b: 1, a: 1}
+      StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+      MovableObject: {r: 0, g: 1, b: 0, a: 1}
+      Entity: {r: 1, g: 0, b: 0, a: 1}
+      Unknown: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+      Player: {r: 1, g: 1, b: 1, a: 1}
+    migrated: 1
+    Categories:
+      Terrain:
+        Color: {r: 0.15, g: 0.55, b: 1, a: 1}
+        Opacity: 1
+        Intensity: 1
+      StaticObject:
+        Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+        Opacity: 1
+        Intensity: 1
+      MovableObject:
+        Color: {r: 0, g: 1, b: 0, a: 1}
+        Opacity: 1
+        Intensity: 1
+      Entity:
+        Color: {r: 1, g: 0, b: 0, a: 1}
+        Opacity: 1
+        Intensity: 1
+      Unknown:
+        Color: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+        Opacity: 1
+        Intensity: 1
+      Player:
+        Color: {r: 1, g: 1, b: 1, a: 1}
+        Opacity: 1
+        Intensity: 1
+    ShowPingRing: 0
+    RingColor: {r: 0, g: 1, b: 1, a: 1}
+    RingIntensity: 1
+    RingOpacity: 0.85
+    RingThickness: 2
+    ShowPingSphere: 1
+    SphereOpacity: 0.7
+    RingEdgeSoftness: 0.5
+    CompactView: 0
+    ExpandedView: 1
+    ShowRangeRings: 0
+    RangeRingInterval: 10
+    ShowRelativeAltitude: 0
+    AltitudeTolerance: 0.5
+    AltitudeLabelPrecision: 0
+    AboveIndicator: "\u25B2"
+    BelowIndicator: "\u25BC"
+    SameAltitudeIndicator: "\u2014"
+    ShowAltitudeLabels: 1
+    ShowDistance: 0
+    DistanceDisplayMode: 0
+    ShowDistanceLabels: 1
+    DistanceLabelPrecision: 0
+    MaxMarkers: 6
+    EnableAltitudeFilter: 0
+    MinimumRelativeAltitude: -10
+    MaximumRelativeAltitude: 10
+    FadeOutsideAltitudeRange: 0
+    OutsideAltitudeOpacity: 0.15
+    RenderMode: 0
+    PointSize: 4
+    VoxelSize: 0.25
+    PlayerSize: 8
+    Intensity: 1
+    Opacity: 1
+    PointFadeInDuration: 0
+    PointFadeOutDuration: 1
+    FadeOverTime: 1
+    FadeByHorizontalDistance: 0
+    FadeByAltitude: 0
+    MinimumSpatialOpacity: 0.25
+    FadeByDistance: 0
+    ShowGrid: 1
+--- !u!114 &1611556234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1611556250}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f112c04b76505e31bbc6057c5ac59f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SonarComponent
+  Data:
+    Range: 40
+    Resolution: 512
+    RaysPerFrame: 64
+    PingInterval: 1
+    AutoPing: 1
+    ClearMemoryOnPing: 1
+    DetectionMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    RotateSamplesPerPing: 1
+    IgnoreSelf: 1
+    PingOrigin: {fileID: 0}
+    LocalOriginOffset: {x: 0, y: 0, z: 0}
+    DirectionalPing: 1
+    DirectionReference: {fileID: 0}
+    DirectionMode: 1
+    LocalEulerAngles: {x: 0, y: 0, z: 0}
+    WorldDirection: {x: 0, y: 0, z: 1}
+    TargetTransform: {fileID: 0}
+    LocalDirection: {x: 0, y: 0, z: 1}
+    EmissionAngle: 60
+    BlockingMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    Reveal:
+      ShowPingVisual: 1
+      PropagationSpeed: 24
+      PingFadeInDuration: 0.05
+      PingFadeOutDuration: 0.25
+      PingIntensity: 1.4
+      WaveThickness: 1.5
+      PingPalette:
+        PingColor: {r: 1, g: 0, b: 0, a: 1}
+        PingOpacity: 1
+        WaveEdgeSoftness: 0.5
+        WaveFalloff: 3.34
+      UseDetectionPalette: 1
+      RevealPalette:
+        Terrain: {r: 0, g: 0.45674273, b: 0.9716981, a: 1}
+        StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+        MovableObject: {r: 0, g: 1, b: 0, a: 1}
+        Entity: {r: 1, g: 0, b: 0, a: 1}
+        Unknown: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+        Player: {r: 1, g: 1, b: 1, a: 1}
+      BlockRevealOnHit: 0
+      SurfaceTolerance: 10
+    CellSize: 0.25
+    MaxPoints: 10000
+    StaticPointLifetime: 30
+    DynamicPointLifetime: 2
+    RefreshExistingPoints: 1
+  Classifier:
+    Rules:
+    - Tag: Player
+      Layers:
+        serializedVersion: 2
+        m_Bits: 0
+      Category: 4
+  SelfRoot: {fileID: 0}
+  ShowRange: 0
+  ShowOrigin: 0
+  ShowPoints: 0
+  ShowShape: 0
+  ShowBlocking: 0
+  ShowClassificationDebug: 0
 --- !u!114 &1611556240
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -373,7 +565,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3e4c1e51335042ba9ce4ef3402853c23, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemHolderComponent
   initialItem: {fileID: 0}
 --- !u!114 &1611556241
@@ -386,14 +578,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8952b90a1cfa4ba39894cd26560d17e5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryComponent
   slots:
   - {fileID: 1611556252}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   initialSlot: 1
 --- !u!114 &1611556242
 MonoBehaviour:
@@ -405,7 +593,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 340940f9ee3847348714cb4c57d7606f, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerItemController
 --- !u!114 &1611556243
 MonoBehaviour:
@@ -417,7 +605,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4fd1369cd9d249ceb28c6ab2845a4450, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryHUD
   slotWidth: 116
   bottom: 18
@@ -432,7 +620,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 343a01c7434e4c7d8b8671e41418188b, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemHUD
 --- !u!4 &1611556249 stripped
 Transform:
@@ -484,97 +672,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3912b07e63c9484687235924fd931010, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SonarItem
   data: {fileID: 11400000, guid: c5194bda799d430585b09f1fdced4ce2, type: 2}
---- !u!114 &1611556232
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1611556250}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 00e18a3cf6004dab9ef43ace20d400c4, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SonarHUD
-  Size: 256
-  ScreenPosition: {x: 20, y: 20}
-  RelativeOrientation: 0
-  ViewAngles: {x: 35, y: 35}
-  ExpandedSize: 0.8
-  Opacity: 0.95
-  RenderResolution: 256
-  Visible: 0
-  Expanded: 0
---- !u!114 &1611556233
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1611556250}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3bbb601f030d4335a7abb239f6e1fdd8, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SonarRenderer
-  Visual:
-    RenderMode: 0
-    PointSize: 4
-    VoxelSize: 0.25
-    Opacity: 1
-    FadeOverTime: 1
-    FadeByDistance: 0
-    ShowGrid: 1
-    ColorPalette:
-      Terrain: {r: 0.15, g: 0.55, b: 1, a: 1}
-      StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-      MovableObject: {r: 0, g: 1, b: 0, a: 1}
-      Entity: {r: 1, g: 0, b: 0, a: 1}
-      Unknown: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-      Player: {r: 1, g: 1, b: 1, a: 1}
---- !u!114 &1611556234
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1611556250}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f112c04b76505e31bbc6057c5ac59f2, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::SonarComponent
-  Data:
-    Range: 30
-    Resolution: 512
-    RaysPerFrame: 64
-    PingInterval: 1
-    AutoPing: 0
-    ClearMemoryOnPing: 1
-    DetectionMask:
-      serializedVersion: 2
-      m_Bits: 4294967295
-    RotateSamplesPerPing: 1
-    IgnoreSelf: 1
-    CellSize: 0.25
-    MaxPoints: 10000
-    StaticPointLifetime: 30
-    DynamicPointLifetime: 2
-    RefreshExistingPoints: 1
-  Classifier:
-    Rules:
-    - Tag: Player
-      Layers:
-        serializedVersion: 2
-        m_Bits: 0
-      Category: 4
-  SelfRoot: {fileID: 0}
-  ShowRange: 0
-  ShowOrigin: 0
-  ShowPoints: 0
 --- !u!1 &1731060484
 GameObject:
   m_ObjectHideFlags: 0

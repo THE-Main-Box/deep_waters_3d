@@ -1,6 +1,9 @@
 using System;
 using UnityEngine;
 
+/// <summary>Referencial usado para construir o eixo do ping.</summary>
+public enum DirectionMode { LocalDirection, OriginForward, LocalEulerAngles, WorldDirection, TargetTransform }
+
 /// <summary>Parâmetros de aquisição e memória de um emissor, em metros e segundos.</summary>
 [Serializable]
 public sealed class SonarData
@@ -12,9 +15,25 @@ public sealed class SonarData
     [Tooltip("Intervalo mínimo entre inícios automáticos, em segundos."), Min(0.01f)] public float PingInterval = 1;
     [Tooltip("Iniciar automaticamente quando o emissor estiver livre.")] public bool AutoPing;
     [Tooltip("Apagar os ecos anteriores somente ao iniciar um novo ping aceito.")] public bool ClearMemoryOnPing = true;
-    [Tooltip("Camadas físicas consultadas. Triggers são ignorados.")] public LayerMask DetectionMask = ~0;
+    [Tooltip("Camadas detectáveis. Blocking Mask controla os bloqueadores. Triggers são ignorados.")] public LayerMask DetectionMask = ~0;
     [Tooltip("Variar a orientação entre varreduras.")] public bool RotateSamplesPerPing = true;
     [Tooltip("Ignorar os colliders da hierarquia emissora.")] public bool IgnoreSelf = true;
+
+    [Header("Origem e formato")]
+    [Tooltip("Transform de emissão. Vazio usa o próprio sonar.")] public Transform PingOrigin;
+    [Tooltip("Deslocamento em metros nos eixos da origem, sem escala.")] public Vector3 LocalOriginOffset;
+    [Tooltip("Concentra todos os raios no cone.")] public bool DirectionalPing;
+    [Tooltip("Origem da orientação, por exemplo a câmera. Vazio usa Ping Origin.")] public Transform DirectionReference;
+    [Tooltip("Define como interpretar o eixo da emissão.")] public DirectionMode DirectionMode;
+    [Tooltip("Pitch X (positivo para baixo), yaw Y e roll Z em graus.")] public Vector3 LocalEulerAngles;
+    [Tooltip("Vetor absoluto no mundo.")] public Vector3 WorldDirection = Vector3.forward;
+    [Tooltip("Alvo observado no instante do disparo.")] public Transform TargetTransform;
+    [Tooltip("Eixo central local. Vetor nulo usa +Z.")] public Vector3 LocalDirection = Vector3.forward;
+    [Tooltip("Abertura total em graus."), Range(0.1f, 360)] public float EmissionAngle = 60;
+    [Tooltip("Camadas bloqueadoras, mesmo quando excluídas da detecção.")] public LayerMask BlockingMask = ~0;
+    [Header("Onda no ambiente")]
+    [InspectorName("Ping visual"), Tooltip("Configuração da frente sobre a geometria.")]
+    public SpatialRevealData Reveal = SpatialRevealData.Default;
 
     [Header("Memória espacial")]
     [Tooltip("Aresta da célula em metros. Mudar limpa a memória."), Min(0.001f)] public float CellSize = 0.25f;
@@ -30,6 +49,8 @@ public sealed class SonarData
         RaysPerFrame = Mathf.Clamp(RaysPerFrame, 1, 65536);
         MaxPoints = Mathf.Clamp(MaxPoints, 1, 250000);
         Range = Positive(Range, 30);
+        EmissionAngle = float.IsFinite(EmissionAngle) ? Mathf.Clamp(EmissionAngle, 0.1f, 360) : 60;
+        Reveal.Validate();
         CellSize = Mathf.Max(0.001f, float.IsFinite(CellSize) ? CellSize : 0.25f);
         PingInterval = Positive(PingInterval, 1);
         StaticPointLifetime = Positive(StaticPointLifetime, 30);

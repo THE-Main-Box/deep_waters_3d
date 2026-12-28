@@ -50,7 +50,7 @@ public sealed class PlayerItemController : MonoBehaviour
 
     private void PrimaryPressed()
     {
-        if (!input.PointerCaptured) holder.PrimaryPressed();
+        if (!input.PointerCaptured) holder.PrimaryPressed(input.ItemModifierHeld);
     }
 
     private void SecondaryPressed()

@@ -171,6 +171,16 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""ItemModifier"",
+                    ""type"": ""Button"",
+                    ""id"": ""1ad99086-fb58-4029-b35a-df00db18b4f9"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -371,6 +381,17 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""action"": ""InventoryPointer"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3f196c3c-bd0d-4f0b-94eb-c6dd7aaecf2c"",
+                    ""path"": ""<Keyboard>/leftShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""ItemModifier"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -387,6 +408,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Player_SelectSlot = m_Player.FindAction("SelectSlot", throwIfNotFound: true);
         m_Player_ToggleInventory = m_Player.FindAction("ToggleInventory", throwIfNotFound: true);
         m_Player_InventoryPointer = m_Player.FindAction("InventoryPointer", throwIfNotFound: true);
+        m_Player_ItemModifier = m_Player.FindAction("ItemModifier", throwIfNotFound: true);
     }
 
     ~@PlayerControls()
@@ -475,6 +497,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_SelectSlot;
     private readonly InputAction m_Player_ToggleInventory;
     private readonly InputAction m_Player_InventoryPointer;
+    private readonly InputAction m_Player_ItemModifier;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -518,6 +541,10 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/InventoryPointer".
         /// </summary>
         public InputAction @InventoryPointer => m_Wrapper.m_Player_InventoryPointer;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/ItemModifier".
+        /// </summary>
+        public InputAction @ItemModifier => m_Wrapper.m_Player_ItemModifier;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -568,6 +595,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @InventoryPointer.started += instance.OnInventoryPointer;
             @InventoryPointer.performed += instance.OnInventoryPointer;
             @InventoryPointer.canceled += instance.OnInventoryPointer;
+            @ItemModifier.started += instance.OnItemModifier;
+            @ItemModifier.performed += instance.OnItemModifier;
+            @ItemModifier.canceled += instance.OnItemModifier;
         }
 
         /// <summary>
@@ -603,6 +633,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @InventoryPointer.started -= instance.OnInventoryPointer;
             @InventoryPointer.performed -= instance.OnInventoryPointer;
             @InventoryPointer.canceled -= instance.OnInventoryPointer;
+            @ItemModifier.started -= instance.OnItemModifier;
+            @ItemModifier.performed -= instance.OnItemModifier;
+            @ItemModifier.canceled -= instance.OnItemModifier;
         }
 
         /// <summary>
@@ -699,5 +732,12 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInventoryPointer(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "ItemModifier" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnItemModifier(InputAction.CallbackContext context);
     }
 }
