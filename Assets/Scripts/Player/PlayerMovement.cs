@@ -13,9 +13,13 @@ public class PlayerMovement : MonoBehaviour
     private MovementComponent movement;
     private JumpComponent jump;
     private bool jumpHeld;
+    private LiquidInteractionComponent liquid;
+    private bool swimming;
+    public bool IsSwimming => swimming;
 
     private void Awake()
     {
+        liquid = GetComponent<LiquidInteractionComponent>();
         input = GetComponent<PlayerInputReader>();
         movement = GetComponent<MovementComponent>();
         jump = GetComponent<JumpComponent>();
@@ -26,6 +30,23 @@ public class PlayerMovement : MonoBehaviour
     {
         Vector3 move = input.Move;
         bool pressed = move.y > 0f;
+        bool wet = liquid && liquid.EffectsActive;
+        if (wet)
+        {
+            if (!swimming && jump)
+            {
+                jump.CancelJump();
+                jump.StopFastFall();
+            }
+            swimming = true;
+            jumpHeld = pressed;
+            if (movement.CanMove)
+                movement.SetTargetVelocity(Quaternion.Euler(0,transform.eulerAngles.y,0) *
+                    Vector3.ClampMagnitude(move,1) * movement.MaxSpeed);
+            else movement.ClearTargetVelocity();
+            return;
+        }
+        swimming = false;
         if (jump != null)
         {
             if (pressed && !jumpHeld)
@@ -68,6 +89,7 @@ public class PlayerMovement : MonoBehaviour
             jump.CancelJump();
             jump.StopFastFall();
         }
+        swimming = false;
         jumpHeld = false;
         if (movement != null)
             movement.ClearTargetVelocity();

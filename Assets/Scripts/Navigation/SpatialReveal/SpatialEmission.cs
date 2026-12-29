@@ -91,8 +91,10 @@ public sealed class AngularSamples
                 local[i] = new Vector3(radius * Mathf.Cos(azimuth), radius * Mathf.Sin(azimuth), z);
             }
         }
-        if (count == 1)
-            local[0] = shot.EmissionAngle == 360 ? Vector3.right : Vector3.forward;
+        // O centro do primeiro anel deixava um vazio no eixo, mesmo variando a fase.
+        // Preservar a convenção de um único raio omnidirecional em +X.
+        if (count == 1 || rings > 1)
+            local[0] = count == 1 && angle == 360 ? Vector3.right : Vector3.forward;
     }
 
     /// <summary>Direção mundial da amostra indexada, sem depender da pose atual do emissor.</summary>

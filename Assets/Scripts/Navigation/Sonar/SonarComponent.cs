@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -24,12 +25,16 @@ public sealed class SonarComponent : MonoBehaviour
     public bool PingCancelled { get; private set; }
     /// <summary>Há consultas pendentes nesta emissão.</summary>
     public bool IsPinging { get; private set; }
-    /// <summary>Consultas realizadas, inclusive as que não atingiram nada.</summary>
+    /// <summary>Consultas principais realizadas, inclusive as que não atingiram nada.</summary>
     public int RaysProcessed { get; private set; }
     /// <summary>Consultas não processadas, inclusive ao cancelar.</summary>
-    public int RaysRemaining => CurrentPing.Resolution - RaysProcessed;
+    public int RaysRemaining => CurrentPing.Resolution - RaysProcessed + echoBudget - TerrainEchoProcessed;
+    /// <summary>Posições de amostragem adicionais processadas neste ping.</summary>
+    public int TerrainEchoProcessed { get; private set; }
+    /// <summary>Impactos de terreno confirmados durante o detalhamento, antes da união por célula.</summary>
+    public int TerrainEchoHits { get; private set; }
     /// <summary>Fração de direções já processadas.</summary>
-    public float PingProgress => CurrentPing.Resolution == 0 ? 0 : (float)RaysProcessed / CurrentPing.Resolution;
+    public float PingProgress => CurrentPing.Resolution == 0 ? 0 : (float)(RaysProcessed + TerrainEchoProcessed) / (CurrentPing.Resolution + echoBudget);
     /// <summary>Impactos detectáveis do ping antes de agrupar por célula.</summary>
     public int DetectedPoints { get; private set; }
     /// <summary>Quantidade de células ocupadas.</summary>
@@ -52,7 +57,10 @@ public sealed class SonarComponent : MonoBehaviour
     /// <summary>Resultado da última classificação diagnosticada.</summary>
     public SonarCategory LastCategory { get; private set; }
 
-    private readonly SpatialSurface[] surfaces = new SpatialSurface[64];
+    /// <summary>Modo de detecção capturado pelo último ping aceito.</summary>
+    public bool StopOnHit { get; private set; }
+    /// <summary>Direções que detectaram pelo menos um impacto depois da primeira barreira.</summary>
+    public int PenetratingRays { get; private set; }
     private readonly RaycastHit[] hits = new RaycastHit[64];
     private readonly AngularSamples samples = new();
     private Transform excluded;
@@ -62,6 +70,18 @@ public sealed class SonarComponent : MonoBehaviour
     private Vector3 diagnosticPosition;
 
     private float nextPing;
+
+    private struct TerrainSeed
+    {
+        public Vector3 Point, Tangent, Bitangent;
+        public float Radius;
+    }
+    private readonly List<TerrainSeed> seeds = new();
+    private readonly HashSet<Vector3Int> patches = new();
+    private int echoBudget, rayStride, echoStride, echoCapacity;
+    private float footprint, activeRadius;
+    private float echoRadius, patchSize, coneCos;
+    private Vector3 echoCenter;
 
     private void OnValidate() => Data.Validate();
     private void OnDisable() => CancelPing();
@@ -104,12 +124,28 @@ public sealed class SonarComponent : MonoBehaviour
         Data.Validate();
         CurrentPing = Capture(config, directional);
         samples.Prepare(CurrentPing);
+        rayStride = SpreadStride(CurrentPing.Resolution);
         LastCollider = null;
         LastClassificationReason = null;
         world = gameObject.scene.GetPhysicsScene();
+        StopOnHit = config.StopOnHit;
         mask = config.DetectionMask;
         blockers = config.BlockingMask;
         budget = Mathf.Clamp(config.RaysPerFrame, 1, 65536);
+        seeds.Clear();
+        patches.Clear();
+        TerrainEchoProcessed = TerrainEchoHits = 0;
+        echoBudget = config.TerrainEcho ? Mathf.Clamp(config.TerrainEchoBudget, 1, 16384) : 0;
+        if (echoBudget > 0)
+        {
+            echoRadius = Mathf.Min(CurrentPing.Range, float.IsFinite(config.TerrainEchoRadius)
+                ? Mathf.Max(.01f, config.TerrainEchoRadius) : 3);
+            echoCapacity = 0;
+            patchSize = config.AdaptiveTerrainEcho ? Data.CellSize : Mathf.Max(Data.CellSize, echoRadius * .5f);
+            coneCos = Mathf.Cos(CurrentPing.EmissionAngle * .5f * Mathf.Deg2Rad);
+            // Raio do disco equivalente ao ângulo sólido de uma amostra a um metro.
+            footprint = config.AdaptiveTerrainEcho ? Mathf.Sqrt(2 * (1 - coneCos) / CurrentPing.Resolution) : 0;
+        }
         excluded = null;
         if (config.IgnoreSelf)
         {
@@ -131,7 +167,7 @@ public sealed class SonarComponent : MonoBehaviour
         }
         else if (reveal) reveal.StopReveal();
 
-        RaysProcessed = SaturatedRays = DetectedPoints = 0;
+        RaysProcessed = SaturatedRays = DetectedPoints = PenetratingRays = 0;
         nextPing = Time.time + Data.PingInterval;
         PingCancelled = false;
         IsPinging = true;
@@ -149,6 +185,23 @@ public sealed class SonarComponent : MonoBehaviour
     /// <summary>Limpa só a grade, sem interferir na onda ou na emissão.</summary>
     public void ClearMemory() => Grid.Clear();
 
+    // Um passo coprimo percorre cada setor exatamente uma vez, saltando entre anéis.
+    // Manter o índice espacial original é necessário para o mapa de bloqueio do shader.
+    private static int SpreadStride(int count)
+    {
+        int stride = Mathf.Max(1, Mathf.RoundToInt(count * .381966f));
+        while (stride > 1)
+        {
+            int a = count, b = stride;
+            while (b != 0) { int r = a % b; a = b; b = r; }
+            if (a == 1) break;
+            stride--;
+        }
+        return stride;
+    }
+
+    private int Sector(int order) => order * rayStride % CurrentPing.Resolution;
+
     private void Update()
     {
         float now = Time.time;
@@ -157,22 +210,71 @@ public sealed class SonarComponent : MonoBehaviour
         if (!IsPinging && Data.AutoPing && now >= nextPing) Ping();
         if (!IsPinging) return;
 
-        int end = Mathf.Min(CurrentPing.Resolution, RaysProcessed + budget);
-        while (RaysProcessed < end)
+        int remaining = budget;
+        while (RaysProcessed < CurrentPing.Resolution && remaining > 0)
         {
-            Sample(RaysProcessed, now);
+            int sector = Sector(RaysProcessed);
+            Sample(sector, samples.Direction(sector), now);
             RaysProcessed++;
+            remaining--;
+            if (RaysProcessed == CurrentPing.Resolution && echoBudget > 0)
+            {
+                // Limitar a densidade pelo tamanho das células e pular a fase sem terreno.
+                echoBudget = Mathf.Min(echoBudget, echoCapacity);
+                echoStride = SpreadStride(echoBudget);
+            }
+        }
+        while (TerrainEchoProcessed < echoBudget && remaining > 0)
+        {
+            RefineTerrain(TerrainEchoProcessed++ * echoStride % echoBudget, now);
+            remaining--;
         }
         IsPinging = RaysRemaining != 0;
     }
 
-    private void Sample(int index, float now)
+    private void AddTerrainSeed(RaycastHit hit)
     {
-        Vector3 ray = samples.Direction(index);
+        if (seeds.Count >= 16384 || !patches.Add(Vector3Int.FloorToInt(hit.point / patchSize))) return;
+        float radius = footprint > 0
+            ? Mathf.Min(echoRadius, Mathf.Max(2 * Data.CellSize, hit.distance * footprint))
+            : echoRadius;
+        float cells = Mathf.Min(128, radius / Data.CellSize);
+        echoCapacity += Mathf.CeilToInt(Mathf.PI * cells * cells);
+        var normal = hit.normal;
+        var tangent = Vector3.Cross(normal, Mathf.Abs(normal.y) < .9f ? Vector3.up : Vector3.right).normalized;
+        seeds.Add(new TerrainSeed { Radius = radius, Point = hit.point, Tangent = tangent, Bitangent = Vector3.Cross(normal, tangent) });
+    }
+
+    private void RefineTerrain(int index, float now)
+    {
+        // Distribuir o orçamento por toda a área atingida, inclusive quando há mais áreas que raios.
+        int n = seeds.Count;
+        int slot = n > echoBudget ? index * n / echoBudget : index % n;
+        var seed = seeds[slot];
+        int round = index / n;
+        int rounds = n > echoBudget ? 1 : 1 + (echoBudget - 1 - slot) / n;
+        // Começar na metade da espiral para não concentrar o primeiro lote no centro.
+        round = (round + rounds / 2) % rounds;
+        activeRadius = seed.Radius;
+        float radius = activeRadius * Mathf.Sqrt((round + .5f) / rounds);
+        float angle = (round + slot * .618034f) * 2.39996323f;
+        echoCenter = seed.Point;
+        var target = seed.Point + radius * (Mathf.Cos(angle) * seed.Tangent + Mathf.Sin(angle) * seed.Bitangent);
+        var ray = (target - PingOrigin).normalized;
+        if (ray == Vector3.zero || (CurrentPing.DirectionalPing && Vector3.Dot(ray, CurrentPing.Direction) < coneCos)) return;
+        Sample(-1, ray, now);
+    }
+
+    private void Sample(int index, Vector3 ray, float now)
+    {
+        bool detail = index < 0;
         int count = world.Raycast(PingOrigin, ray, hits, CurrentPing.Range, mask | blockers, QueryTriggerInteraction.Ignore);
         // NonAlloc não garante a ordem. Buffer cheio fica sem autorização de revelação.
         if (count == hits.Length) { SaturatedRays++; return; }
         int best = -1, barrier = -1, front = -1;
+        float farthest = 0;
+        SpatialSurface bestSurface = null;
+        SonarCategory category = SonarCategory.Unknown;
         bool frontVisible = true, barrierVisible = true;
         for (int i = 0; i < count; i++)
         {
@@ -180,7 +282,7 @@ public sealed class SonarComponent : MonoBehaviour
             var t = collider.transform;
             if (excluded && (t.IsChildOf(excluded) || t.IsChildOf(transform))) continue;
             int layer = 1 << collider.gameObject.layer;
-            var surface = surfaces[i] = collider.GetComponentInParent<SpatialSurface>();
+            var surface = collider.GetComponentInParent<SpatialSurface>();
             bool custom = surface && surface.isActiveAndEnabled;
             bool detectable = (mask & layer) != 0 && (!custom || surface.Detectable);
             bool solid = (blockers & layer) != 0 && (!custom || surface.BlocksReveal);
@@ -195,33 +297,23 @@ public sealed class SonarComponent : MonoBehaviour
                 barrier = i;
                 barrierVisible = visible;
             }
-            if (detectable && (best < 0 || hits[i].distance < hits[best].distance)) best = i;
+            if (!detectable) continue;
+            // A mesma consulta já devolve os impactos ao longo de toda a direção.
+            farthest = Mathf.Max(farthest, hits[i].distance);
+            var echo = StopOnHit ? SonarCategory.Unknown : StoreEcho(hits[i], surface, now, detail);
+            if (best < 0 || hits[i].distance < hits[best].distance)
+            {
+                best = i;
+                bestSurface = surface;
+                category = echo;
+            }
         }
 
         float limit = barrier < 0 ? CurrentPing.Range : hits[barrier].distance;
-        SonarCategory category = SonarCategory.Unknown;
-        if (best >= 0 && hits[best].distance <= limit)
-        {
-            var hit = hits[best];
-            var collider = hit.collider;
-            category = Classifier.Classify(collider, surfaces[best], out var reason);
-            if (ShowClassificationDebug)
-            {
-                LastClassificationReason = reason;
-                diagnosticPosition = hit.point;
-                LastCollider = collider;
-                LastCategory = category;
-            }
-            DetectedPoints++;
-            Grid.Store(new SonarPoint
-            {
-                Position = hit.point, Normal = hit.normal, Category = category, DetectionTime = now,
-                RevealDelay = Mathf.Max(0, hit.distance / CurrentPing.Reveal.PropagationSpeed - (now - CurrentPing.StartTime)),
-                Intensity = 1f,
-                SourceId = collider.GetEntityId()
-            }, Data);
-        }
-        if (!IsRevealing) return;
+        if (!detail && !StopOnHit && farthest > limit) PenetratingRays++;
+        bool visibleEcho = best >= 0 && hits[best].distance <= limit;
+        if (StopOnHit && visibleEcho) category = StoreEcho(hits[best], bestSurface, now, detail);
+        if (detail || !IsRevealing) return;
         Vector4 plane = default;
         if (barrier >= 0)
         {
@@ -230,8 +322,37 @@ public sealed class SonarComponent : MonoBehaviour
         }
         reveal.Submit(index, front < 0 ? -1 : hits[front].distance, limit,
             frontVisible, barrierVisible, plane,
-            best >= 0 && hits[best].distance <= limit ? (int)category : -1,
+            visibleEcho ? (int)category : -1,
             front == best, barrier == best);
+    }
+
+    private SonarCategory StoreEcho(RaycastHit hit, SpatialSurface surface, float now, bool detail)
+    {
+        var collider = hit.collider;
+        var category = Classifier.Classify(collider, surface, out var reason);
+        if (detail)
+        {
+            if (category != SonarCategory.Terrain || (hit.point - echoCenter).sqrMagnitude > activeRadius * activeRadius)
+                return category;
+            TerrainEchoHits++;
+        }
+        else if (echoBudget > 0 && category == SonarCategory.Terrain) AddTerrainSeed(hit);
+        if (ShowClassificationDebug)
+        {
+            LastClassificationReason = reason;
+            diagnosticPosition = hit.point;
+            LastCollider = collider;
+            LastCategory = category;
+        }
+        DetectedPoints++;
+        Grid.Store(new SonarPoint
+        {
+            Position = hit.point, Normal = hit.normal, Category = category, DetectionTime = now,
+            RevealDelay = Mathf.Max(0, hit.distance / CurrentPing.Reveal.PropagationSpeed - (now - CurrentPing.StartTime)),
+            Intensity = 1f,
+            SourceId = collider.GetEntityId()
+        }, Data);
+        return category;
     }
 
     private void OnDrawGizmosSelected()
@@ -262,7 +383,7 @@ public sealed class SonarComponent : MonoBehaviour
         if (ShowBlocking && IsRevealing)
             for (int i = 0; i < RaysProcessed; i += Mathf.Max(1, CurrentPing.Resolution / 128))
             {
-                int index = i;
+                int index = Sector(i);
                 Gizmos.DrawRay(shot.Origin, samples.Direction(index) * reveal.BlockingDistance(index));
             }
 #if UNITY_EDITOR

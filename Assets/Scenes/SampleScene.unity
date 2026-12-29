@@ -246,6 +246,168 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &982455363
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 982455365}
+  - component: {fileID: 982455364}
+  - component: {fileID: 982455366}
+  m_Layer: 0
+  m_Name: Ocean
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &982455364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982455363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eca3bc4bc2cd4d14ac46a3d39de89192, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidComponent
+  liquid: {fileID: 11400000, guid: 7ffd72e227213a0f68814c9b00261fb9, type: 2}
+  canInteract: 1
+--- !u!4 &982455365
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982455363}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10.39408, y: 3.4769, z: 29.11925}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1075622872}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &982455366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982455363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56d3a2fb47d0480c844e452ae28241f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidRenderer
+  renderSurface: 1
+  overrideSurfaceColor: 0
+  surfaceColor: {r: 0.109024554, g: 0.48666355, b: 0.6603774, a: 1}
+  resolution: 64
+  priority: 0
+  referenceHeight: 0
+  visualOverride: {fileID: 0}
+  showGizmos: 0
+--- !u!1 &1075622871
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1075622872}
+  - component: {fileID: 1075622874}
+  - component: {fileID: 1075622873}
+  - component: {fileID: 1075622875}
+  m_Layer: 0
+  m_Name: OceanRegion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1075622872
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075622871}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 118.5, y: 18.7, z: 97.9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 982455365}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1075622873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075622871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 275be200ad0e31742a403247c8e95e9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidRegion
+  canInteract: 1
+  hasSurface: 1
+  flowVelocity: {x: 0, y: 0, z: 0}
+  showGizmos: 0
+--- !u!65 &1075622874
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075622871}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 256, y: 50, z: 256}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &1075622875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1075622871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2126055da6f455dabc17a852eee992a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidSurface
+  EnableDynamicSurface: 1
+  ResolutionX: 65
+  ResolutionZ: 65
+  Propagation: 9
+  MaxDisplacement: 0.45
+  SimulationRate: 50
+  BoundaryMode: 0
+  SleepThreshold: 0.0005
+  InteractionStrength: 6.28
+  InteractionRadius: 4.1
+  WakeDistance: 2.01
 --- !u!1 &1611556222 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1074263695028664870, guid: 839b7cd9b78dbb7c9b6e32df33d491d5, type: 3}
@@ -454,7 +616,7 @@ MonoBehaviour:
     SameAltitudeIndicator: "\u2014"
     ShowAltitudeLabels: 1
     ShowDistance: 0
-    DistanceDisplayMode: 0
+    DistanceDisplayMode: 1
     ShowDistanceLabels: 1
     DistanceLabelPrecision: 0
     MaxMarkers: 6
@@ -490,22 +652,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SonarComponent
   Data:
-    Range: 40
-    Resolution: 512
-    RaysPerFrame: 64
+    Range: 56.9
+    Resolution: 2652
+    RaysPerFrame: 94
     PingInterval: 1
-    AutoPing: 1
+    AutoPing: 0
     ClearMemoryOnPing: 1
     DetectionMask:
       serializedVersion: 2
       m_Bits: 4294967295
+    StopOnHit: 0
     RotateSamplesPerPing: 1
     IgnoreSelf: 1
+    TerrainEcho: 1
+    AdaptiveTerrainEcho: 1
+    TerrainEchoRadius: 3
+    TerrainEchoBudget: 2048
     PingOrigin: {fileID: 0}
     LocalOriginOffset: {x: 0, y: 0, z: 0}
-    DirectionalPing: 1
+    DirectionalPing: 0
     DirectionReference: {fileID: 0}
-    DirectionMode: 1
+    DirectionMode: 0
     LocalEulerAngles: {x: 0, y: 0, z: 0}
     WorldDirection: {x: 0, y: 0, z: 1}
     TargetTransform: {fileID: 0}
@@ -516,17 +683,17 @@ MonoBehaviour:
       m_Bits: 4294967295
     Reveal:
       ShowPingVisual: 1
-      PropagationSpeed: 24
-      PingFadeInDuration: 0.05
-      PingFadeOutDuration: 0.25
-      PingIntensity: 1.4
-      WaveThickness: 1.5
+      PropagationSpeed: 29
+      PingFadeInDuration: 1.06
+      PingFadeOutDuration: 1.11
+      PingIntensity: 1.8
+      WaveThickness: 11.79
       PingPalette:
         PingColor: {r: 1, g: 0, b: 0, a: 1}
         PingOpacity: 1
-        WaveEdgeSoftness: 0.5
-        WaveFalloff: 3.34
-      UseDetectionPalette: 1
+        WaveEdgeSoftness: 0.3569558
+        WaveFalloff: 6.75
+      UseDetectionPalette: 0
       RevealPalette:
         Terrain: {r: 0, g: 0.45674273, b: 0.9716981, a: 1}
         StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
@@ -548,7 +715,7 @@ MonoBehaviour:
         serializedVersion: 2
         m_Bits: 0
       Category: 4
-  SelfRoot: {fileID: 0}
+  SelfRoot: {fileID: 1776025755991301640}
   ShowRange: 0
   ShowOrigin: 0
   ShowPoints: 0
@@ -862,7 +1029,34 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1074263695028664870, guid: 839b7cd9b78dbb7c9b6e32df33d491d5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1611556244}
+    - targetCorrespondingSourceObject: {fileID: 4997345318560117711, guid: 839b7cd9b78dbb7c9b6e32df33d491d5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1776025755991301639}
   m_SourcePrefab: {fileID: 100100000, guid: 839b7cd9b78dbb7c9b6e32df33d491d5, type: 3}
+--- !u!1 &1776025755991301638 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4997345318560117711, guid: 839b7cd9b78dbb7c9b6e32df33d491d5, type: 3}
+  m_PrefabInstance: {fileID: 1776025755991301637}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1776025755991301639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1776025755991301638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 765273840e754b51b5fde2c79017737d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidCamera
+  hysteresis: 0.04
+  showDebug: 0
+--- !u!4 &1776025755991301640 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6276068513153409994, guid: 839b7cd9b78dbb7c9b6e32df33d491d5, type: 3}
+  m_PrefabInstance: {fileID: 1776025755991301637}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -870,3 +1064,4 @@ SceneRoots:
   - {fileID: 410087041}
   - {fileID: 1731060487}
   - {fileID: 1776025755991301637}
+  - {fileID: 982455365}

@@ -69,6 +69,200 @@ public class SonarTests
         }
     }
 
+    [TestCase(true, 1)]
+    [TestCase(false, 2)]
+    public void StopOnHitIsCapturedAndRespectsRangeAndFilters(bool stop, int expected)
+    {
+        var first = Wall(2);
+        var hidden = Wall(3);
+        var second = Wall(4);
+        var beyond = Wall(6);
+        try
+        {
+            hidden.AddComponent<SpatialSurface>().Detectable = false;
+            sonar.Data.Range = 5;
+            sonar.Data.Resolution = 1;
+            sonar.Data.StopOnHit = stop;
+            Physics.SyncTransforms();
+            Assert.True(sonar.Ping());
+            sonar.Data.StopOnHit = !stop;
+            Invoke(sonar, "Update");
+            Assert.AreEqual(1, sonar.RaysProcessed);
+            Assert.AreEqual(expected, sonar.DetectedPoints);
+            Assert.AreEqual(expected, sonar.StoredPoints);
+            foreach (var p in sonar.Grid.Points)
+            {
+                float x = p.Position.x - sonar.PingOrigin.x;
+                Assert.True(Mathf.Abs(x - 1.9f) < .001f || (!stop && Mathf.Abs(x - 3.9f) < .001f));
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(first);
+            Object.DestroyImmediate(hidden);
+            Object.DestroyImmediate(second);
+            Object.DestroyImmediate(beyond);
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void PenetratingPingFindsSmallTargetOnAxisBehindWall(bool directional)
+    {
+        var wall = Wall(0);
+        var target = Wall(0);
+        try
+        {
+            wall.transform.position = entity.transform.position + Vector3.forward * 5;
+            wall.GetComponent<BoxCollider>().size = new Vector3(10, 10, .2f);
+            target.transform.position = entity.transform.position + Vector3.forward * 25;
+            var collider = target.GetComponent<BoxCollider>();
+            collider.size = Vector3.one;
+            Physics.SyncTransforms();
+            sonar.Data.Resolution = 2652;
+            sonar.Data.RaysPerFrame = 94;
+            sonar.Data.Range = 56.9f;
+            sonar.Data.DirectionalPing = directional;
+            for (int ping = 0; ping < 3; ping++)
+            {
+                sonar.Data.StopOnHit = ping == 1;
+                Assert.True(sonar.Ping());
+                while (sonar.IsPinging) Invoke(sonar, "Update");
+                bool found = false;
+                foreach (var p in sonar.Grid.Points)
+                    if (p.SourceId.Equals(collider.GetEntityId())) found = true;
+                Assert.AreEqual(!sonar.Data.StopOnHit, found, $"ping {ping}");
+                Assert.AreEqual(!sonar.Data.StopOnHit, sonar.PenetratingRays > 0);
+                Assert.AreEqual(2652, sonar.RaysProcessed);
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(wall);
+            Object.DestroyImmediate(target);
+        }
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void TerrainEchoRefinesRealTerrainWithinBudget(bool enabled)
+    {
+        var data = new TerrainData { heightmapResolution = 33, size = new Vector3(16, 2, 16) };
+        var terrain = Terrain.CreateTerrainGameObject(data);
+        try
+        {
+            terrain.transform.position = entity.transform.position - new Vector3(8, 5, 8);
+            Physics.SyncTransforms();
+            sonar.Data.Resolution = 1;
+            sonar.Data.RaysPerFrame = 4;
+            sonar.Data.LocalDirection = Vector3.down;
+            sonar.Data.TerrainEcho = enabled;
+            sonar.Data.TerrainEchoRadius = 2;
+            sonar.Data.TerrainEchoBudget = 32;
+            Assert.True(sonar.PingDirectional());
+            sonar.Data.TerrainEcho = !enabled;
+            Invoke(sonar, "Update");
+            Assert.AreEqual(enabled ? 3 : 0, sonar.TerrainEchoProcessed);
+            for (int frame = 0; frame < 8 && sonar.IsPinging; frame++)
+            {
+                int before = sonar.TerrainEchoProcessed;
+                Invoke(sonar, "Update");
+                Assert.LessOrEqual(sonar.TerrainEchoProcessed - before, 4);
+            }
+            Assert.False(sonar.IsPinging);
+            Assert.AreEqual(1, sonar.PingProgress);
+            Assert.AreEqual(1, sonar.RaysProcessed);
+            Assert.AreEqual(enabled ? 32 : 0, sonar.TerrainEchoHits);
+            Assert.AreEqual(enabled ? 33 : 1, sonar.StoredPoints);
+            foreach (var point in sonar.Grid.Points)
+            {
+                Assert.AreEqual(SonarCategory.Terrain, point.Category);
+                Assert.LessOrEqual((point.Position - sonar.PingOrigin - Vector3.down * 5).magnitude, 2.001f);
+            }
+        }
+        finally
+        {
+            Object.DestroyImmediate(terrain);
+            Object.DestroyImmediate(data);
+        }
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public void TerrainEchoHonorsWallAndAvoidsRecursiveScans(bool stop)
+    {
+        var wall = Wall(2);
+        var terrain = Wall(5);
+        try
+        {
+            var surface = terrain.AddComponent<SpatialSurface>();
+            surface.OverrideCategory = true;
+            surface.CategoryOverride = SonarCategory.Terrain;
+            Physics.SyncTransforms();
+            sonar.Data.StopOnHit = stop;
+            sonar.Data.Resolution = 1;
+            sonar.Data.TerrainEcho = true;
+            sonar.Data.TerrainEchoBudget = 12;
+            Assert.True(sonar.Ping());
+            Invoke(sonar, "Update");
+            Assert.False(sonar.IsPinging);
+            Assert.AreEqual(stop ? 0 : 12, sonar.TerrainEchoHits);
+            Assert.AreEqual(stop ? 1 : 14, sonar.DetectedPoints);
+            Assert.AreEqual(0, sonar.RaysRemaining);
+        }
+        finally
+        {
+            Object.DestroyImmediate(wall);
+            Object.DestroyImmediate(terrain);
+        }
+    }
+
+    [Test]
+    public void LowerResolutionSpreadsTerrainEchoAcrossAWiderPatch()
+    {
+        var terrain = Wall(0);
+        try
+        {
+            terrain.transform.position = entity.transform.position + Vector3.forward * 10;
+            terrain.GetComponent<BoxCollider>().size = new Vector3(12, 12, .2f);
+            var surface = terrain.AddComponent<SpatialSurface>();
+            surface.OverrideCategory = true;
+            surface.CategoryOverride = SonarCategory.Terrain;
+            Physics.SyncTransforms();
+            sonar.Data.RotateSamplesPerPing = false;
+            sonar.Data.TerrainEcho = true;
+            sonar.Data.TerrainEchoBudget = 64;
+            sonar.Data.RaysPerFrame = 4096;
+            // Focar a comparação no raio da amostra axial, isolando seus ecos.
+            float Radius(int resolution)
+            {
+                sonar.Data.Resolution = resolution;
+                sonar.Data.TerrainEcho = false;
+                Assert.True(sonar.Ping());
+                Invoke(sonar, "Update");
+                var original = new System.Collections.Generic.HashSet<Vector3>();
+                foreach (var p in sonar.Grid.Points) original.Add(p.Position);
+                sonar.Data.TerrainEcho = true;
+                sonar.Data.RaysPerFrame = resolution + 1;
+                Assert.True(sonar.Ping());
+                Invoke(sonar, "Update");
+                Assert.AreEqual(1, sonar.TerrainEchoHits);
+                float radius = 0;
+                foreach (var p in sonar.Grid.Points)
+                    if (!original.Contains(p.Position))
+                        radius = Vector3.ProjectOnPlane(p.Position - entity.transform.position, Vector3.forward).magnitude;
+                sonar.CancelPing();
+                sonar.Data.RaysPerFrame = 4096;
+                return radius;
+            }
+            float sparse = Radius(64), dense = Radius(1024);
+            Assert.Greater(sparse, dense);
+            Assert.Greater(dense, 0);
+            Assert.LessOrEqual(sparse, sonar.Data.TerrainEchoRadius);
+        }
+        finally { Object.DestroyImmediate(terrain); }
+    }
+
     [Test]
     public void SphericalPingKeepsPoseAndBudget()
     {
@@ -88,6 +282,13 @@ public class SonarTests
             sonar.Data.AutoPing = true;
             Invoke(sonar, "Update");
             Assert.AreEqual(64, sonar.RaysProcessed);
+            var octants = 0;
+            foreach (var point in sonar.Grid.Points)
+            {
+                var p = point.Position - start;
+                octants |= 1 << ((p.x > 0 ? 1 : 0) + (p.y > 0 ? 2 : 0) + (p.z > 0 ? 4 : 0));
+            }
+            Assert.AreEqual(255, octants, "O primeiro lote deve atingir os oito octantes.");
             entity.transform.position += Vector3.right * 50;
             entity.transform.rotation = Quaternion.Euler(0, 90, 0);
             for (int frame = 2; frame <= 8; frame++)

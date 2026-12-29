@@ -79,7 +79,7 @@ Por padrão a vista expandida usa perspectiva em terceira pessoa, centrada em Se
 | Campo | Padrão | Efeito |
 |---|---:|---|
 | Range | 30 m | Distância máxima de cada consulta e raio exibido |
-| Resolution | 512 | Total de direções por emissão, de 1 a 65536 |
+| Resolution | 512 | Direções principais por emissão, de 1 a 65536 |
 | Rays Per Frame | 64 | Orçamento por frame, de 1 a 65536, capturado no início |
 | Ping Interval | 1 s | Intervalo mínimo entre inícios automáticos. Pings manuais ignoram a espera |
 | Auto Ping | desligado | Emite assim que estiver livre e no prazo. Não enfileira emissões atrasadas |
@@ -89,7 +89,20 @@ Por padrão a vista expandida usa perspectiva em terceira pessoa, centrada em Se
 | Ignore Self | ligado | Filtra a hierarquia do emissor, incluindo colliders filhos |
 
 
+### Eco do terreno
+
+No objeto **Portable Sonar**, abra **Sonar Component → Data → Eco do terreno**. Ligue **Terrain Echo** antes de emitir. O padrão é desligado. Funciona com TerrainCollider e com colliders classificados como Terrain, inclusive via Spatial Surface → Override Category.
+
+- **Terrain Echo Radius** limita a distância entre cada ponto inicial e seus ecos extras, em metros. Comece com 3 m. Aumentar o raio cobre mais área com menor densidade.
+- **Terrain Echo Budget** limita a quantidade adicional de amostras por ping. Comece com 2048 e experimente 4096 para mais detalhe. O máximo é 16384. Para registrar detalhes pequenos, diminua Cell Size e confira se Max Points comporta o resultado.
+- **Adaptive Terrain Echo** vem ligado e só atua com Terrain Echo ativo. Estima uma área por direção e amplia o raio local quando a resolução cai ou o impacto está distante. O raio em metros é distância × √(2 × (1 − cos(semiabertura)) / Resolution), com mínimo de duas células e teto em Terrain Echo Radius. Na esfera completa, a 10 m, 64 raios dão 2,5 m por eco e 1024 raios dão 0,625 m, antes dos limites. O raio delimita uma busca, sem preencher automaticamente o disco.
+- No modo adaptativo o sonar agrupa impactos de terreno por Cell Size. Desative Adaptive Terrain Echo para manter o raio fixo e agrupar os primeiros impactos em células de lado igual ao maior valor entre Cell Size e metade do raio. Guarda até 16384 centros. Distribui as tentativas em espiral no plano tangente local, limitando a quantidade pela área e pelo tamanho de célula. Os raios partem da origem capturada, respeitam Range, cone, máscaras e Stop On Hit. Alvos fora do cone consomem uma tentativa sem consulta física. Só entram no mapa novos impactos confirmados em Terrain dentro do raio. Não há preenchimento de áreas desconhecidas ou recursão.
+- O HUD mostra **ECO** durante o detalhamento após as direções principais. As duas fases dividem Rays Per Frame. Sem impacto elegível o ping termina após a fase principal. Com Resolution 2652, Rays Per Frame 94 e 2048 extras, a coleta ocupa até 50 frames. A onda visual mantém a velocidade original. Os novos ecos aparecem quando a frente chega ou assim que são coletados se ela já passou. A coleta pode durar mais que a onda e adiar o próximo ping.
+- **RaysProcessed** conta direções principais. **TerrainEchoProcessed** conta tentativas extras e **TerrainEchoHits** conta impactos extras antes da união por célula. **PingProgress** e **RaysRemaining** incluem as duas fases. Clear Memory On Ping, expiração e remoção dos pontos mais antigos por capacidade também valem para o eco.
+
 ### Emissão 3D
+
+Resolution controla o número de direções. Reduzir esse valor aumenta o espaço entre os raios e pode perder alvos pequenos. Range controla a distância máxima. A coleta intercala setores de anéis diferentes desde o primeiro frame e distribui as tentativas de eco pela espiral. Rays Per Frame controla a velocidade da coleta. A ordem de processamento não muda o setor usado para bloqueio.
 
 Directional Ping desligado usa a esfera. Ligado, concentra as amostras no cone de abertura total Emission Angle (0,1° a 360°). AngularSamples distribui as direções em anéis proporcionais ao ângulo sólido e reutiliza a distribuição. Dobrar a distância com a mesma resolução reduz a densidade sobre a esfera a aproximadamente um quarto.
 
@@ -97,9 +110,14 @@ Direction Reference define a orientação independentemente de Ping Origin. Dire
 
 ### Detecção e bloqueio
 
+No **Portable Sonar**, desmarque **Sonar Component → Data → Stop On Hit** e dispare outro ping. O HUD indica **1º eco** ou **Multi · N além** para a última emissão aceita. N conta direções com detecções além da primeira barreira antes do agrupamento em células. **Block Reveal On Hit** regula apenas o efeito no mundo. A parede opaca continua cobrindo o objeto na câmera normal. Procure o eco no mapa após a chegada da onda.
+
+Em distribuições com vários anéis, uma amostra fica no eixo central para evitar a lacuna entre os raios do primeiro anel. Alvos pequenos fora do eixo ainda podem ficar entre amostras. Para mirar com a câmera, use o seletor de **Ping Origin** e escolha **Main Camera**, deixe **Direction Reference** vazio e use **Origin Forward**. O item da SampleScene sem essas referências parte da raiz do Player. O ping direcional concentra as amostras no cone.
+
 Uma consulta reutiliza um buffer de 64 impactos na união de Detection Mask e Blocking Mask (ambas inicialmente todas). O sensor descarta triggers e, com Ignore Self, a hierarquia própria. Self Root vazio usa o Rigidbody pai, CharacterController pai ou o próprio objeto. O SpatialSurface ativo mais próximo consultado no collider ou pai restringe as permissões de camada. Os três campos começam ligados.
 
-- Detectable autoriza gravar o impacto detectável mais próximo até a primeira barreira inclusive.
+- **Sonar Component → Data → Emissão → Stop On Hit** vem ligado. Grava só o impacto detectável mais próximo até a primeira barreira inclusive. Desligue para registrar todos os impactos detectáveis na mesma direção até Range, inclusive atrás de barreiras. A escolha é capturada no início do ping. Exemplo em C# com `sonar.Data.StopOnHit = false;` antes de `sonar.Ping();`.
+- Detectable e Detection Mask filtram os ecos nos dois modos. Cada direção continua consumindo uma única consulta. Vários ecos podem cair na mesma célula. O mapa pode registrar mais ecos do que direções. O shader mantém uma única frente por direção e seu bloqueio visual independente.
 - Blocks Reveal define a primeira barreira pela distância entre os impactos bloqueadores, mesmo fora de Detection Mask. Desligar Block Reveal On Hit dispensa o corte visual por distância, mantendo a regra de detecção.
 - Receives Reveal desliga ou permite a cor da superfície amostrada. Para excluir uma parte do casco, use colliders separados. É uma máscara por setor, sem identificação exata do material ou triângulo. Camadas fora das duas máscaras não fornecem dados para o shader.
 - Se o buffer encher, a ordem dos resultados é incerta. O raio é contabilizado como saturado, sem eco e sem autorização visual.

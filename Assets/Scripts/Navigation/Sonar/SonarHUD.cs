@@ -57,7 +57,8 @@ public sealed class SonarHUD : MonoBehaviour
     private int lastPercent = -1, lastId;
     private float lastRange, lastAngle;
     private bool lastDirectional;
-    private bool lastActive;
+    private bool lastActive, lastStop;
+    private int lastPenetrating;
 
     private void OnEnable()
     {
@@ -140,18 +141,23 @@ public sealed class SonarHUD : MonoBehaviour
         float range = sonar.DisplayRange;
         bool directional = shot.Id == 0 ? sonar.Data.DirectionalPing : shot.DirectionalPing;
         float angle = shot.Id == 0 ? sonar.Data.EmissionAngle : shot.EmissionAngle;
-        if (lastId == shot.Id && lastPercent == progress && lastRange == range && lastActive == sonar.IsPinging &&
+        bool stop = shot.Id == 0 ? sonar.Data.StopOnHit : sonar.StopOnHit;
+        if (lastStop == stop && lastPenetrating == sonar.PenetratingRays &&
+            lastId == shot.Id && lastPercent == progress && lastRange == range && lastActive == sonar.IsPinging &&
             lastDirectional == directional && lastAngle == angle) return;
+        lastStop = stop;
+        lastPenetrating = sonar.PenetratingRays;
         lastId = shot.Id;
         lastPercent = progress;
         lastRange = range;
         lastActive = sonar.IsPinging;
         lastAngle = angle;
         lastDirectional = directional;
-        string state = lastActive ? "PING" : shot.Id == 0 ? "PRONTO" :
+        string state = lastActive ? (sonar.RaysProcessed == shot.Resolution ? "ECO" : "PING") : shot.Id == 0 ? "PRONTO" :
             sonar.RaysRemaining == 0 ? "CONCLUÍDO" : "CANCELADO";
         string mode = directional ? $"Direcional {angle:0.#}°" : "Omnidirecional";
-        label.text = $"{range:0.##} m   {state}   {progress}%\n{mode}";
+        string echoes = stop ? "1º eco" : $"Multi · {lastPenetrating} além";
+        label.text = $"{range:0.##} m   {state}   {progress}%\n{mode}   {echoes}";
     }
 
     private void UpdateLabels(float size)

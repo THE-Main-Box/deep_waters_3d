@@ -10,14 +10,26 @@ public sealed class SonarData
 {
     [Header("Emissão")]
     [Tooltip("Raio máximo em metros."), Min(0.01f)] public float Range = 30f;
-    [Tooltip("Direções por ping completo."), Range(1, 65536)] public int Resolution = 512;
+    [Tooltip("Direções principais por ping. Menos direções aumentam o espaçamento, mantendo o mesmo alcance e abertura."), Range(1, 65536)] public int Resolution = 512;
     [Tooltip("Orçamento de consultas por frame, independente da resolução."), Min(1)] public int RaysPerFrame = 64;
     [Tooltip("Intervalo mínimo entre inícios automáticos, em segundos."), Min(0.01f)] public float PingInterval = 1;
     [Tooltip("Iniciar automaticamente quando o emissor estiver livre.")] public bool AutoPing;
     [Tooltip("Apagar os ecos anteriores somente ao iniciar um novo ping aceito.")] public bool ClearMemoryOnPing = true;
     [Tooltip("Camadas detectáveis. Blocking Mask controla os bloqueadores. Triggers são ignorados.")] public LayerMask DetectionMask = ~0;
+    /// <summary>Limita o mapa ao primeiro impacto válido. Desligado, registra os ecos até Range.</summary>
+    [Tooltip("Desligue para mapear objetos atrás de paredes no próximo ping. Ligado grava só o primeiro eco. Block Reveal On Hit controla apenas a onda visual.")]
+    public bool StopOnHit = true;
     [Tooltip("Variar a orientação entre varreduras.")] public bool RotateSamplesPerPing = true;
     [Tooltip("Ignorar os colliders da hierarquia emissora.")] public bool IgnoreSelf = true;
+
+    [Header("Eco do terreno")]
+    [Tooltip("Depois de atingir Terrain, detalhar o relevo próximo com raios adicionais no mesmo orçamento por frame.")]
+    public bool TerrainEcho;
+    [Tooltip("Aumentar a área de cada eco quando os raios estão mais afastados, até Terrain Echo Radius. Desligue para usar o raio fixo.")]
+    public bool AdaptiveTerrainEcho = true;
+    [Min(.01f), Tooltip("Raio máximo em metros ao redor de cada impacto de terreno.")] public float TerrainEchoRadius = 3;
+    [Range(1, 16384), Tooltip("Máximo de consultas extras por ping, dividido entre os impactos de terreno.")]
+    public int TerrainEchoBudget = 2048;
 
     [Header("Origem e formato")]
     [Tooltip("Transform de emissão. Vazio usa o próprio sonar.")] public Transform PingOrigin;
@@ -49,6 +61,8 @@ public sealed class SonarData
         RaysPerFrame = Mathf.Clamp(RaysPerFrame, 1, 65536);
         MaxPoints = Mathf.Clamp(MaxPoints, 1, 250000);
         Range = Positive(Range, 30);
+        TerrainEchoRadius = Positive(TerrainEchoRadius, 3);
+        TerrainEchoBudget = Mathf.Clamp(TerrainEchoBudget, 1, 16384);
         EmissionAngle = float.IsFinite(EmissionAngle) ? Mathf.Clamp(EmissionAngle, 0.1f, 360) : 60;
         Reveal.Validate();
         CellSize = Mathf.Max(0.001f, float.IsFinite(CellSize) ? CellSize : 0.25f);
