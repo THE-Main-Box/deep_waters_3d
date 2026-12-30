@@ -1,0 +1,170 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45e115eb60a308aba471840e32c0d9c, type: 3}
+  m_Name: AntiqueSubDemo
+  m_EditorClassIdentifier: Assembly-CSharp::InternalExternalStructureBlueprint
+  id: 7aaf93dfaeb543f5976b6298c585fc14
+  structureName: AntiqueSub Demonstration
+  models: {fileID: 11400000, guid: f81b68a173e6a6bde809b08a7026dfa7, type: 2}
+  cellSize: {x: 4, y: 4, z: 4}
+  wallThickness: 0.1
+  nodes:
+  - id: 31bf09472ed54592b8263d273d4cf0f8
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    access:
+    - id: 6b022f57df3d4f9abf67bfda02674419
+      linkedId: 239693661ea14d83bcd1c14db1452b10
+      side: 0
+      position: {x: 4, y: 0, z: 10}
+      rotation: {x: 0, y: -0, z: -0, w: 1}
+      dimensions: {x: 2.4, y: 2.4}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      traversal: 0
+      view: 0
+    - id: 239693661ea14d83bcd1c14db1452b10
+      linkedId: 6b022f57df3d4f9abf67bfda02674419
+      side: 1
+      position: {x: 4, y: 0, z: 10}
+      rotation: {x: 0, y: 1, z: 0, w: 0}
+      dimensions: {x: 2.4, y: 2.4}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      traversal: 0
+      view: 0
+    - id: 9ed0f77893e44d068f2671289acf4482
+      linkedId: d97e470e54a148e3a71d75852851f921
+      side: 0
+      position: {x: 8, y: -2, z: 12}
+      rotation: {x: 0, y: 0.7071068, z: 0.7071068, w: 0}
+      dimensions: {x: 2.2, y: 2.2}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      traversal: 0
+      view: 0
+    - id: d97e470e54a148e3a71d75852851f921
+      linkedId: 9ed0f77893e44d068f2671289acf4482
+      side: 1
+      position: {x: 8, y: -2, z: 12}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+      dimensions: {x: 2.2, y: 2.2}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      traversal: 0
+      view: 0
+    pool:
+      enabled: 1
+      cell: {x: 2, y: 0, z: 3}
+      tiles: {x: 1, y: 1}
+      water: {fileID: 11400000, guid: 7ffd72e227213a0f68814c9b00261fb9, type: 2}
+      opening: {x: 2.2, y: 2.2}
+      deck: 0
+      waterHeight: 0
+      rim: 0.12
+      floodedVolume: 5
+      innerId: 9ed0f77893e44d068f2671289acf4482
+      outerId: d97e470e54a148e3a71d75852851f921
+    faces:
+    - cell: {x: 1, y: 0, z: 3}
+      normal: {x: 0, y: 0, z: -1}
+      side: 0
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.4, y: 2.4}
+      margin: 0.05
+    - cell: {x: 1, y: 0, z: 3}
+      normal: {x: 0, y: 0, z: -1}
+      side: 1
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.4, y: 2.4}
+      margin: 0.05
+    - cell: {x: 2, y: 0, z: 3}
+      normal: {x: 0, y: -1, z: 0}
+      side: 0
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.1999998, y: 2.1999998}
+      margin: 0.12
+    - cell: {x: 2, y: 0, z: 3}
+      normal: {x: 0, y: -1, z: 0}
+      side: 1
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.1999998, y: 2.1999998}
+      margin: 0.12
+    parts:
+    - type: room
+      anchor: {x: 1, y: 0, z: 3}
+      turns: 1
+      cells:
+      - {x: 1, y: 0, z: 3}
+    - type: room
+      anchor: {x: 0, y: 0, z: 3}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: 3}
+    - type: room
+      anchor: {x: 2, y: 0, z: 3}
+      turns: 0
+      cells:
+      - {x: 2, y: 0, z: 3}
+    - type: room
+      anchor: {x: -1, y: 0, z: 3}
+      turns: 0
+      cells:
+      - {x: -1, y: 0, z: 3}
+    - type: room
+      anchor: {x: -1, y: 0, z: 2}
+      turns: 0
+      cells:
+      - {x: -1, y: 0, z: 2}
+    - type: room
+      anchor: {x: -1, y: 0, z: 4}
+      turns: 0
+      cells:
+      - {x: -1, y: 0, z: 4}
+    - type: room
+      anchor: {x: 2, y: 0, z: 2}
+      turns: 0
+      cells:
+      - {x: 2, y: 0, z: 2}
+    - type: room
+      anchor: {x: 2, y: 0, z: 4}
+      turns: 0
+      cells:
+      - {x: 2, y: 0, z: 4}
+    - type: room
+      anchor: {x: 0, y: 0, z: 2}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: 2}
+    - type: room
+      anchor: {x: 0, y: 0, z: 4}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: 4}
+    props: []
+    links: []

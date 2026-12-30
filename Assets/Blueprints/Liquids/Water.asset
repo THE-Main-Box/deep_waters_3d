@@ -15,10 +15,31 @@ MonoBehaviour:
   liquidName: Water
   id: water_001
   density: 1000
-  linearResistance: 1
-  quadraticResistance: 0
-  surfaceTension: 1
-  waveDamping: 1
-  baseColor: {r: 0, g: 0, b: 1, a: 1}
-  depthDarkening: 0.02
+  linearResistance: 2
+  quadraticResistance: 1
+  surfaceTension: 1.55
+  waveDamping: 1.46
+  baseColor: {r: 0.36009255, g: 0.6415094, b: 0.6415094, a: 1}
+  surfaceOpacity: 0.176
+  enableReflection: 1
+  reflectionIntensity: 2.48
+  specularIntensity: 1.85
+  enableRefraction: 1
+  refractionIntensity: 0.025179999
+  enableVisualWaves: 1
+  waveAmplitude: 0.95
+  waveFrequency: 0.68
+  waveSpeed: 1.44
+  waveDirection: {x: 1, y: 0.4}
+  normalStrength: 2.8
+  enableDepthDarkening: 1
+  depthDarkening: 0.3
+  minimumLight: 0.02
+  enableLightAbsorption: 1
   lightAbsorption: 0.05
+  enableUnderwaterFog: 1
+  underwaterFogColor: {r: 0.07, g: 0.33, b: 0.42, a: 1}
+  underwaterFogDensity: 0.035
+  enableWaterTint: 1
+  waterTint: {r: 0.07, g: 0.53, b: 0.62, a: 1}
+  waterTintIntensity: 0.09

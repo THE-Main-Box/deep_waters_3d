@@ -261,6 +261,15 @@ public class MovementComponent : MonoBehaviour
         return Mathf.Max(acceleration, -remaining / dt);
     }
 
+    /// <summary>Change frame without performing another controller move.</summary>
+    public void TransferVelocity(Quaternion rotation,Vector3 velocity)
+    {
+        Velocity=velocity;
+        voluntary=rotation*voluntary;
+        RestrictVoluntary(velocity);
+        if(HasTargetVelocity) TargetVelocity=rotation*TargetVelocity;
+    }
+
     private void LateUpdate()
     {
         float deltaTime = Time.deltaTime;

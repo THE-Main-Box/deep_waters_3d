@@ -10,7 +10,7 @@ public class PlayerInputReader : MonoBehaviour
     /// <summary>Movimento local, incluindo o comando vertical.</summary>
     public Vector3 Move => controls.Player.Move.ReadValue<Vector3>();
     /// <summary>Deslocamento de visão.</summary>
-    public Vector2 Look => PointerCaptured ? Vector2.zero : controls.Player.Look.ReadValue<Vector2>();
+    public Vector2 Look => PointerCaptured || RotatingGrip ? Vector2.zero : controls.Player.Look.ReadValue<Vector2>();
 
     /// <summary>Suspende a leitura de visão enquanto o cursor opera a interface.</summary>
     public bool PointerCaptured { get; set; }
@@ -52,6 +52,11 @@ public class PlayerInputReader : MonoBehaviour
     public event Action SecondaryPressed;
     /// <summary>Fim ou cancelamento do uso secundário.</summary>
     public event Action SecondaryReleased;
+
+    public InputAction GrabAction=>controls.Player.Grab;
+    public InputAction DistanceAction=>controls.Player.GrabDistance;
+    public bool RotatingGrip {get;internal set;}
+    public Vector2 PointerDelta=>PointerCaptured?Vector2.zero:controls.Player.Look.ReadValue<Vector2>();
 
     private void Awake()
     {

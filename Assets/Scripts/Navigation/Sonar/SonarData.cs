@@ -25,6 +25,8 @@ public sealed class SonarData
     [Header("Eco do terreno")]
     [Tooltip("Depois de atingir Terrain, detalhar o relevo próximo com raios adicionais no mesmo orçamento por frame.")]
     public bool TerrainEcho;
+    [Tooltip("Com Terrain Echo ligado e Stop On Hit desligado, distribuir os pontos pelo TerrainCollider atingido na esfera ou dentro do cone 3D.")]
+    public bool WideTerrainEcho = true;
     [Tooltip("Aumentar a área de cada eco quando os raios estão mais afastados, até Terrain Echo Radius. Desligue para usar o raio fixo.")]
     public bool AdaptiveTerrainEcho = true;
     [Min(.01f), Tooltip("Raio máximo em metros ao redor de cada impacto de terreno.")] public float TerrainEchoRadius = 3;

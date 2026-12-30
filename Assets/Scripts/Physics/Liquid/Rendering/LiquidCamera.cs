@@ -17,6 +17,9 @@ public sealed class LiquidCamera : MonoBehaviour
     public float SurfaceHeight { get; private set; }
     public int VisibleRegionCount => count;
 
+    // Nonzero only on the destination camera. Start transmission at the aperture.
+    internal Vector4 EntryPlane;
+    internal Transform PortalSpace;
     private const int Limit=16;
     private readonly LiquidSurface[] surfaces=new LiquidSurface[Limit];
     private readonly LiquidSurfaceRenderer surfaceRenderer=new(Limit);
@@ -26,6 +29,8 @@ public sealed class LiquidCamera : MonoBehaviour
     private readonly Matrix4x4[] matrices=new Matrix4x4[Limit];
     private readonly MaterialPropertyBlock[] properties=new MaterialPropertyBlock[Limit];
     private readonly Mesh[] meshes=new Mesh[Limit];
+    private PortalRenderer portals;
+    private SpatialEntity observer;
     private Camera view;
     private UniversalAdditionalCameraData cameraData;
     private Material material;
@@ -37,6 +42,8 @@ public sealed class LiquidCamera : MonoBehaviour
     private void OnEnable()
     {
         view=GetComponent<Camera>();
+        portals=GetComponent<PortalRenderer>();
+        observer=GetComponentInParent<SpatialEntity>();
         cameraData=view.GetUniversalAdditionalCameraData();
         var shader=Resources.Load<Shader>("DeepWatersLiquid");
         if (!shader) { Debug.LogError("DeepWatersLiquid shader missing",this); return; }
@@ -44,6 +51,9 @@ public sealed class LiquidCamera : MonoBehaviour
         pass=new LiquidPass(this);
         RenderPipelineManager.beginCameraRendering+=Render;
     }
+
+    // PortalRenderer may register a character after this camera's OnEnable.
+    private void Start() => observer=GetComponentInParent<SpatialEntity>();
 
     private void OnDisable()
     {
@@ -63,6 +73,7 @@ public sealed class LiquidCamera : MonoBehaviour
         CoreUtils.SetKeyword(material,"LIQUID_MULTIPLE",count>1);
         surfaceRenderer.Bind(material,surfaces,count);
         material.SetInt("_RegionCount",count);
+        material.SetVector("_EntryPlane",EntryPlane);
         material.SetVectorArray("_CenterY",centers);
         material.SetVectorArray("_Box",boxes);
         material.SetVectorArray("_Axis",axes);
@@ -86,6 +97,8 @@ public sealed class LiquidCamera : MonoBehaviour
         CameraDepth=SurfaceHeight=0;
         count=0;
         bool exceeded=false;
+        // The virtual camera belongs to the destination, the player camera to its current space.
+        var space=EntryPlane!=Vector4.zero ? PortalSpace : observer ? observer.space : null;
         var active=LiquidRenderer.Active;
         // Ordenação estável e sem alocações. Empates preservam a ordem de registro.
         for (int i=1;i<active.Count;i++)
@@ -99,6 +112,8 @@ public sealed class LiquidCamera : MonoBehaviour
         {
             var source=active[i];
             if (!source.Owner || (view.cullingMask & (1<<source.gameObject.layer))==0) continue;
+            if(space ? !source.transform.IsChildOf(space) :
+                (observer || EntryPlane!=Vector4.zero) && source.TryGetComponent<MoonpoolComponent>(out _)) continue;
             var v=source.Visuals;
             if (!v) continue;
             float reference=source.ReferenceY();
@@ -132,7 +147,8 @@ public sealed class LiquidCamera : MonoBehaviour
                 if (surface) b.Expand(Vector3.up*(2*surface.Limit));
                 else if (face && v.enableVisualWaves) b.Expand(Vector3.up*(2*Liquid.NonNegative(v.waveAmplitude)));
                 if (!(column && eye.y<=top) && !GeometryUtility.TestPlanesAABB(planes,b)) continue;
-                bool optical=v.enableDepthDarkening || v.enableUnderwaterFog || v.enableWaterTint || v.enableLightAbsorption;
+                bool local=region.UseLocalOptics();
+                bool optical=local || v.enableDepthDarkening || v.enableUnderwaterFog || v.enableWaterTint || v.enableLightAbsorption;
                 if (!face && !optical) continue;
                 if (count>=Limit) { exceeded=true; continue; }
                 surfaces[count]=surface;
@@ -141,10 +157,14 @@ public sealed class LiquidCamera : MonoBehaviour
                 centers[count]=new Vector4(b.center.x,b.center.y,b.center.z,y);
                 boxes[count]=new Vector4(size.x*.5f,size.y*.5f,size.z*.5f,i);
                 axes[count]=new Vector4(right.x,right.z,face?1:0,0);
-                optics[count]=new Vector4(v.enableDepthDarkening?Liquid.NonNegative(v.depthDarkening):0,
-                    Mathf.Clamp01(Liquid.NonNegative(v.minimumLight)),v.enableLightAbsorption?Liquid.NonNegative(v.lightAbsorption):0,0);
-                fog[count]=Rgb(v.underwaterFogColor,v.enableUnderwaterFog?v.underwaterFogDensity:0);
-                tint[count]=Rgb(v.waterTint,v.enableWaterTint?Mathf.Min(1,v.waterTintIntensity):0);
+                optics[count]=new Vector4(
+                    Liquid.NonNegative(local ? region.depthDarkening : v.enableDepthDarkening ? v.depthDarkening : 0),
+                    Mathf.Clamp01(Liquid.NonNegative(local ? region.minimumLight : v.minimumLight)),
+                    Liquid.NonNegative(local ? region.lightAbsorption : v.enableLightAbsorption ? v.lightAbsorption : 0),0);
+                fog[count]=local ? Rgb(region.underwaterFogColor,region.underwaterFogDensity)
+                    : Rgb(v.underwaterFogColor,v.enableUnderwaterFog?v.underwaterFogDensity:0);
+                tint[count]=local ? Rgb(region.waterTint,Mathf.Min(1,region.waterTintIntensity))
+                    : Rgb(v.waterTint,v.enableWaterTint?Mathf.Min(1,v.waterTintIntensity):0);
                 meshes[count]=null;
                 if (face) PrepareFace(source,v,new Vector3(b.center.x,y,b.center.z),rotation,size);
                 count++;
@@ -184,8 +204,16 @@ public sealed class LiquidCamera : MonoBehaviour
     private void OnGUI()
     {
         if (!showDebug || Event.current.type!=EventType.Repaint) return;
-        GUI.Box(new Rect(12,80,420,54),$"{(CurrentRegion ? CurrentRegion.name : "Ar")}   Y {SurfaceHeight:F2}   Prof. {CameraDepth:F2} m   Próxima {NearSurface}\n"+
-            (CurrentRegion ? $"{currentVisual.name}   Gradiente {currentVisual.enableDepthDarkening}   Absorção {currentVisual.enableLightAbsorption}   Névoa {currentVisual.enableUnderwaterFog}" : $"Regiões visíveis {count}"));
+        string info=$"Regiões visíveis {count}";
+        if (CurrentRegion)
+        {
+            bool local=CurrentRegion.overrideOptics;
+            float density=local ? CurrentRegion.underwaterFogDensity : currentVisual.enableUnderwaterFog ? currentVisual.underwaterFogDensity : 0;
+            float dark=local ? CurrentRegion.depthDarkening : currentVisual.enableDepthDarkening ? currentVisual.depthDarkening : 0;
+            float absorption=local ? CurrentRegion.lightAbsorption : currentVisual.enableLightAbsorption ? currentVisual.lightAbsorption : 0;
+            info=$"{(local ? "Local" : currentVisual.name)}   Gradiente {dark:G3}   Absorção {absorption:G3}   Névoa {density:G3}";
+        }
+        GUI.Box(new Rect(12,80,420,54),$"{(CurrentRegion ? CurrentRegion.name : "Ar")}   Y {SurfaceHeight:F2}   Prof. {CameraDepth:F2} m   Próxima {NearSurface}\n{info}");
     }
 
     private sealed class LiquidPass : ScriptableRenderPass
@@ -204,13 +232,16 @@ public sealed class LiquidCamera : MonoBehaviour
             if (!r.cameraDepthTexture.IsValid()) return;
             using var builder=graph.AddRasterRenderPass<Data>("Liquid optics",out var data);
             data.Camera=owner;
+            builder.SetRenderAttachmentDepth(r.activeDepthTexture,AccessFlags.Read);
             builder.UseTexture(r.cameraDepthTexture,AccessFlags.Read);
             if (owner.refract && r.cameraOpaqueTexture.IsValid()) builder.UseTexture(r.cameraOpaqueTexture,AccessFlags.Read);
-            builder.SetRenderAttachment(r.activeColorTexture,0,AccessFlags.Write);
+            builder.SetRenderAttachment(r.activeColorTexture,0,AccessFlags.ReadWrite);
             builder.SetRenderFunc(static (Data data,RasterGraphContext ctx)=>
             {
                 var c=data.Camera;
                 if (c.volume) ctx.cmd.DrawProcedural(Matrix4x4.identity,c.material,0,MeshTopology.Triangles,3);
+                if(c.volume && c.portals && c.portals.isActiveAndEnabled)
+                    c.portals.DrawThroughWater(ctx.cmd,c.material);
                 for (int i=c.count-1;i>=0;i--)
                     if (c.meshes[i]) ctx.cmd.DrawMesh(c.meshes[i],c.matrices[i],c.material,0,1,c.properties[i]);
             });

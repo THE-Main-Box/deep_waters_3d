@@ -6,13 +6,15 @@ O Player da cena salva inicia com cinco posições. A primeira contém o objeto 
 
 | Comando padrão | Resultado |
 |---|---|
-| 1 a 5 | Seleciona o slot. Um slot vazio deixa as mãos livres |
+| 1 a 5 | Seleciona o slot. Repita o número para desequipar sem remover o item |
 | Botão direito | Ação primária do item atual. O sonar emite um ping |
 | Shift esquerdo + botão direito | ItemModifier com PrimaryUse. O sonar concentra o ping em cone 3D |
 | Botão esquerdo | Ação secundária do item atual. O sonar alterna o mapa superior e a vista 3D |
 | Tab | Abre ou fecha a organização de slots e libera ou restaura o cursor |
-| Clique esquerdo com inventário aberto | Seleciona uma posição |
+| Clique esquerdo com inventário aberto | Seleciona ou desseleciona a posição clicada |
 | Arraste esquerdo entre posições | Troca os conteúdos. Soltar fora cancela |
+
+Com PlayerGrabController ativo e Primary When Empty habilitado, segure o botão direito com as mãos livres para agarrar. O botão central continua disponível.
 
 O número selecionado permanece o mesmo durante o arraste. Ao mover o sonar de 1 para 4 com 1 selecionado e 4 vazio, a posição 1 fica vazia e o sonar desliga. Selecione 4 para usá-lo novamente. Para trocar dois itens ocupados, arraste um sobre o outro. Ao abrir a organização, o controlador encerra comandos em andamento e suspende a leitura de visão. O clique de organização não dispara a ação secundária. Feche com Tab para usar o item.
 

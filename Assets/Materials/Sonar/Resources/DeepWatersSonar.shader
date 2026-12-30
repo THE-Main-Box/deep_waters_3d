@@ -9,6 +9,7 @@ Shader "Hidden/DeepWaters/Sonar"
         float4 _Palette[6], _Player, _Heading, _Map, _Age, _Lens, _Style;
         float4 _Band, _Fades, _Modulation, _Pulse, _Cone, _RingTint;
         float _Rings;
+        float4 _DepthCues;
         float3 _Center, _Right, _Up, _SphereOrigin, _SphereAxis;
         struct Output { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 color : COLOR0; };
         // World coordinates in units of sonar range. Compact view remains orthographic.
@@ -39,9 +40,11 @@ Shader "Hidden/DeepWaters/Sonar"
                 float distance01 = length(delta) / _Map.x;
                 bool voxel = data.x == 0;
                 o.uv = voxel ? float2(0,0) : sign(data.xy);
-                delta += offset.xyz * _Style.y;
+                float sizeScale = 1 - _DepthCues.w * smoothstep(0,1,distance01);
+                float altitude = sign(delta.y)*saturate((abs(delta.y)-_DepthCues.z)/_DepthCues.y);
+                delta += offset.xyz * _Style.y * sizeScale;
                 float3 projected = projectEcho(delta / _Map.x);
-                o.pos = clipPosition(projected.xy + o.uv * _Map.y * clamp(projected.z, 0.6, 3));
+                o.pos = clipPosition(projected.xy + o.uv * _Map.y * sizeScale * clamp(projected.z, 0.6, 3));
                 o.color = _Palette[(int)data.w];
                 float life = data.w == 3 || data.w == 4 ? _Age.z : _Age.y;
                 float arrival = data.z + offset.w;
@@ -57,6 +60,9 @@ Shader "Hidden/DeepWaters/Sonar"
                 }
                 float3 factors = saturate(float3(length(delta.xz)/_Map.x,distance01,abs(delta.y)/_Map.x));
                 float3 weights = 1 - factors*_Modulation.xyz;
+                float contrast = altitude*_DepthCues.x;
+                o.color.rgb *= 1 + min(0,contrast);
+                o.color.rgb = lerp(o.color.rgb, max(o.color.r,max(o.color.g,o.color.b)).xxx, max(0,contrast)*.75);
                 o.color.rgb *= _Style.z * abs(data.y);
                 o.color.a *= _Map.z*fade*max(_Modulation.w, weights.x*weights.y*weights.z);
                 if (_Band.w > 0 && (position.y-_Center.y<_Band.x || position.y-_Center.y>_Band.y)) o.color.a *= _Band.z;

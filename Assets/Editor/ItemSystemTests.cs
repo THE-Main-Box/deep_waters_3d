@@ -69,6 +69,13 @@ public class ItemSystemTests
         Assert.True(inventory.SelectSlot(4));
         Assert.False(inventory.SwapSlots(4, -1));
         Assert.False(inventory.SelectSlot(5));
+        var stored = inventory.GetItem(4);
+        Assert.True(inventory.ToggleSlot(4));
+        Assert.AreEqual(-1, inventory.SelectedIndex);
+        Assert.False(actor.GetComponent<ItemHolderComponent>().HasItem);
+        Assert.AreSame(stored, inventory.GetItem(4));
+        Assert.True(inventory.ToggleSlot(4));
+        Assert.AreSame(stored, actor.GetComponent<ItemHolderComponent>().CurrentItem);
         Assert.AreSame(b, holder.CurrentItem);
     }
 

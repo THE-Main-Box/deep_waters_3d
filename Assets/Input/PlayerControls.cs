@@ -181,6 +181,26 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Grab"",
+                    ""type"": ""Button"",
+                    ""id"": ""264a791b-480a-489b-b41f-5d7a6e73bc91"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""GrabDistance"",
+                    ""type"": ""Value"",
+                    ""id"": ""afc6e006-7e00-48c0-b2bc-7ac92b09b2f3"",
+                    ""expectedControlType"": ""Axis"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -392,6 +412,28 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""action"": ""ItemModifier"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""47e39232-5b4f-4fab-9699-eafc46b2584d"",
+                    ""path"": ""<Mouse>/middleButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Grab"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""7bf39479-d4d9-40de-b6be-5695cd62f9d6"",
+                    ""path"": ""<Mouse>/scroll/y"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""GrabDistance"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -409,6 +451,8 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Player_ToggleInventory = m_Player.FindAction("ToggleInventory", throwIfNotFound: true);
         m_Player_InventoryPointer = m_Player.FindAction("InventoryPointer", throwIfNotFound: true);
         m_Player_ItemModifier = m_Player.FindAction("ItemModifier", throwIfNotFound: true);
+        m_Player_Grab = m_Player.FindAction("Grab", throwIfNotFound: true);
+        m_Player_GrabDistance = m_Player.FindAction("GrabDistance", throwIfNotFound: true);
     }
 
     ~@PlayerControls()
@@ -498,6 +542,8 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_ToggleInventory;
     private readonly InputAction m_Player_InventoryPointer;
     private readonly InputAction m_Player_ItemModifier;
+    private readonly InputAction m_Player_Grab;
+    private readonly InputAction m_Player_GrabDistance;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
     /// </summary>
@@ -545,6 +591,14 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/ItemModifier".
         /// </summary>
         public InputAction @ItemModifier => m_Wrapper.m_Player_ItemModifier;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Grab".
+        /// </summary>
+        public InputAction @Grab => m_Wrapper.m_Player_Grab;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/GrabDistance".
+        /// </summary>
+        public InputAction @GrabDistance => m_Wrapper.m_Player_GrabDistance;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -598,6 +652,12 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @ItemModifier.started += instance.OnItemModifier;
             @ItemModifier.performed += instance.OnItemModifier;
             @ItemModifier.canceled += instance.OnItemModifier;
+            @Grab.started += instance.OnGrab;
+            @Grab.performed += instance.OnGrab;
+            @Grab.canceled += instance.OnGrab;
+            @GrabDistance.started += instance.OnGrabDistance;
+            @GrabDistance.performed += instance.OnGrabDistance;
+            @GrabDistance.canceled += instance.OnGrabDistance;
         }
 
         /// <summary>
@@ -636,6 +696,12 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @ItemModifier.started -= instance.OnItemModifier;
             @ItemModifier.performed -= instance.OnItemModifier;
             @ItemModifier.canceled -= instance.OnItemModifier;
+            @Grab.started -= instance.OnGrab;
+            @Grab.performed -= instance.OnGrab;
+            @Grab.canceled -= instance.OnGrab;
+            @GrabDistance.started -= instance.OnGrabDistance;
+            @GrabDistance.performed -= instance.OnGrabDistance;
+            @GrabDistance.canceled -= instance.OnGrabDistance;
         }
 
         /// <summary>
@@ -739,5 +805,19 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnItemModifier(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Grab" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnGrab(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "GrabDistance" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnGrabDistance(InputAction.CallbackContext context);
     }
 }

@@ -158,3 +158,20 @@ Consulte IsPinging, RaysProcessed, RaysRemaining, PingProgress, SaturatedRays, D
 O efeito URP usa uma passagem de profundidade por onda ativa, com limite de quatro ondas globais. Oclusão aproximada por setor e plano tangente local, com correção máxima de 5 m. Silhuetas estreitas, colliders móveis e materiais transparentes sem profundidade podem apresentar lacunas. A textura de bloqueio é reutilizada. A falta de suporte gráfico não impede o mapeamento. Os pontos continuam independentes. Não há reconstrução de terreno, contatos secundários ou iluminação após a passagem da frente.
 
 Compact View e Expanded View escolhem Radar, Spatial ou Vertical Profile. O perfil lateral usa a frente do observador à direita. Show Relative Altitude e Show Distance anotam impactos por collider com limite de Max Markers. Distance Display Mode escolhe XZ ou 3D. Enable Altitude Filter usa a diferença de Y entre o ponto e o observador sem alterar a memória. Use hud.ViewMode para trocar a projeção atual.
+
+### Cobertura da matriz 3D
+
+No Portable Sonar, escolha Expanded View → Spatial e ligue Fit Spatial Map em Sonar Renderer. A câmera virtual recua o necessário para enquadrar o alcance e os pontos ainda na memória, mantendo a entidade no centro. O radar compacto mantém a escala de Range. Desligue o ajuste para usar o enquadramento manual anterior.
+
+Para varrer o relevo em toda a área da esfera ou do cone, ligue Terrain Echo e Wide Terrain Echo em Sonar Component → Data e desligue Stop On Hit. Depois de atingir pelo menos um TerrainCollider, o orçamento de detalhamento percorre o disco XZ ou o setor projetado do cone com consultas verticais nos terrenos identificados. No modo direcional, a posição real do impacto também precisa estar dentro da abertura 3D capturada. Emissões inclinadas podem desperdiçar parte das tentativas fora da superfície útil. Só entram impactos dentro do alcance tridimensional e a chegada usa a distância ao emissor. Buracos, áreas fora dos terrenos atingidos e posições além do raio podem reduzir o total de pontos. Esta leitura por cima pode incluir terreno escondido atrás de obstáculos. Não mapeia cavernas por baixo. Stop On Hit ligado ou ausência de TerrainCollider mantêm a busca local por impactos. Com a busca ampla ativa, Terrain Echo Radius e Adaptive Terrain Echo só afetam a busca local.
+
+Para acumular várias áreas ao explorar, desligue Clear Memory On Ping e ajuste Static Point Lifetime e Max Points. A matriz só mostra pontos armazenados. Filtros de altitude, fades e expiração continuam em vigor.
+
+
+### Leitura de altitude e distância
+
+Em **Sonar Renderer → Visual → Altitude e distância**, os dois mapas usam a posição atual do observador para modular a nuvem de pontos e os voxels, inclusive do terreno. As mudanças afetam a memória já exibida, sem precisar de outro ping.
+
+- **Altitude Contrast** (0,6) clareia os ecos acima em direção ao canal mais brilhante da categoria e escurece os abaixo. Altitude Tolerance define a faixa neutra. **Altitude Span** (10 m) é o desnível adicional para contraste máximo. Branco já está no brilho máximo.
+- **Distance Size Falloff** (0,45) reduz o tamanho dos pontos e voxels em até 45% na borda do mapa, pela distância 3D. Em Spatial a perspectiva também afeta o tamanho.
+- Zero desativa cada ajuste. Show Relative Altitude e Show Distance continuam disponíveis para ler valores numéricos por objeto. Os marcadores não são criados individualmente para o terreno.

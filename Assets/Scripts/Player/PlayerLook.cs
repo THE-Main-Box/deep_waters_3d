@@ -10,6 +10,10 @@ public class PlayerLook : MonoBehaviour
 
     private PlayerInputReader input;
 
+    [SerializeField, Min(0), Tooltip("Seconds to level the view after a tilted portal. Zero levels immediately.")]
+    private float portalLevelTime = .3f;
+    private Quaternion viewCorrection = Quaternion.identity;
+    private float levelRemaining;
     private float yaw;
     private float pitch;
 
@@ -32,6 +36,26 @@ public class PlayerLook : MonoBehaviour
         Cursor.visible = false;
     }
 
+    /// <summary>Map the view direction while keeping the CharacterController upright.</summary>
+    public void TransformView(Quaternion rotation)
+    {
+        Quaternion mapped=rotation*cameraTransform.rotation;
+        var forward=mapped*Vector3.forward;
+        if(forward.x*forward.x+forward.z*forward.z>.000001f)
+            yaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg;
+        else
+        {
+            var right=mapped*Vector3.right;
+            yaw=Mathf.Atan2(-right.z,right.x)*Mathf.Rad2Deg;
+        }
+        pitch=Mathf.Clamp(-Mathf.Asin(Mathf.Clamp(forward.y,-1,1))*Mathf.Rad2Deg,-pitchLimit,pitchLimit);
+        transform.rotation=Quaternion.Euler(0,yaw,0);
+        var upright=Quaternion.Euler(pitch,0,0);
+        viewCorrection=Quaternion.Inverse(transform.rotation*upright)*mapped;
+        levelRemaining=portalLevelTime;
+        cameraTransform.localRotation=levelRemaining>0 ? upright*viewCorrection : upright;
+    }
+
     private void Update()
     {
         Vector2 look = input.Look * sensitivity;
@@ -49,7 +73,12 @@ public class PlayerLook : MonoBehaviour
             pitchLimit
         );
 
-        cameraTransform.localRotation =
-            Quaternion.Euler(pitch, 0f, 0f);
+        var local=Quaternion.Euler(pitch,0,0);
+        if(levelRemaining>0 && portalLevelTime>0)
+        {
+            levelRemaining=Mathf.Max(0,levelRemaining-Time.deltaTime);
+            local*=Quaternion.Slerp(Quaternion.identity,viewCorrection,Mathf.SmoothStep(0,1,levelRemaining/portalLevelTime));
+        }
+        cameraTransform.localRotation=local;
     }
 }

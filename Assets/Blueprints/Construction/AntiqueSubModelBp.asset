@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dd7183a531943614b99d191b1963965, type: 3}
+  m_Name: AntiqueSubModelBp
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSet
+  parts:
+  - id: room
+    displayName: Room
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 80c1b6981621b00a79d0ee8f7e3bd719, type: 2}
+    footprint:
+    - {x: 0, y: 0, z: 0}
+    ports: 15
+    allowVertical: 1
+    openByDefault: 1
+    interiorPrefab: {fileID: 0}
+    interiorMaterial: {fileID: 2100000, guid: 987ff1b6be3984906a8dd71088b38afc, type: 2}
+    mass: 20000
+    volume: 48
+    centerOfMass: {x: 0, y: -0.5, z: 0}
+    contributesToMass: 1
+    contributesToVolume: 1
+  props: []

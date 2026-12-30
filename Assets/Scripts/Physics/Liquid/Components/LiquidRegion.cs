@@ -10,7 +10,31 @@ public sealed class LiquidRegion : MonoBehaviour
     [SerializeField, Tooltip("O topo representa uma superfície livre horizontal.")] private bool hasSurface=true;
     [SerializeField, Tooltip("Corrente em m/s, coordenadas mundiais.")] private Vector3 flowVelocity;
     [Tooltip("Desenhar volume e superfície.")] public bool showGizmos;
+    [Header("Óptica local")]
+    [Tooltip("Editar os valores abaixo durante Play ativa esta opção. Desmarque para voltar ao asset. Zero desliga cada efeito.")]
+    public bool overrideOptics;
+    [Min(0), Tooltip("Escurecimento vertical por metro.")] public float depthDarkening=.02f;
+    [Range(0,1), Tooltip("Piso de iluminação por profundidade.")] public float minimumLight=.02f;
+    [Min(0), Tooltip("Absorção por metro atravessado.")] public float lightAbsorption=.05f;
+    [Tooltip("Cor da neblina desta região.")] public Color underwaterFogColor=new(.07f,.33f,.42f);
+    [Min(0), Tooltip("Densidade da neblina por metro.")] public float underwaterFogDensity=.035f;
+    [Tooltip("Cor da tonalização local.")] public Color waterTint=new(.07f,.53f,.62f);
+    [Range(0,1), Tooltip("Mistura máxima de cor.")] public float waterTintIntensity=.09f;
     private BoxCollider sensor;
+    private (float, float, float, Color, float, Color, float) lastOptics;
+    private bool wasLocal;
+    private (float, float, float, Color, float, Color, float) OpticalValues =>
+        (depthDarkening,minimumLight,lightAbsorption,underwaterFogColor,underwaterFogDensity,waterTint,waterTintIntensity);
+
+    // Detecta edições pelo Inspector e por script antes de enviar os parâmetros à câmera.
+    internal bool UseLocalOptics()
+    {
+        var values=OpticalValues;
+        if (!overrideOptics && !wasLocal && !values.Equals(lastOptics)) overrideOptics=true;
+        lastOptics=values;
+        wasLocal=overrideOptics;
+        return overrideOptics;
+    }
 
     public LiquidComponent Owner { get; internal set; }
     public bool CanInteract { get=>canInteract; set=>canInteract=value; }
@@ -30,6 +54,8 @@ public sealed class LiquidRegion : MonoBehaviour
     private void OnValidate() => flowVelocity=Liquid.Finite(flowVelocity);
     private void OnEnable()
     {
+        lastOptics=OpticalValues;
+        wasLocal=overrideOptics;
         Reset();
         if (!Active.Contains(this)) Active.Add(this);
         OnTransformParentChanged();

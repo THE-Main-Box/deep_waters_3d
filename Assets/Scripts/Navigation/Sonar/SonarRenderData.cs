@@ -93,9 +93,16 @@ public sealed class SonarRenderData : ISerializationCallbackReceiver
     [Header("Mapa")]
     [Tooltip("Projeção quando minimizado.")] public MapViewMode CompactView = MapViewMode.Radar;
     [Tooltip("Projeção quando ampliado.")] public MapViewMode ExpandedView = MapViewMode.Spatial;
+    [Tooltip("Ajustar a projeção 3D para incluir a memória e o alcance inteiro sem cortar as bordas.")]
+    public bool FitSpatialMap = true;
     [Tooltip("Anéis métricos nas vistas horizontais.")] public bool ShowRangeRings;
     [Min(0.01f), Tooltip("Espaçamento horizontal em metros.")] public float RangeRingInterval = 10;
     [Header("Altitude e distância")]
+    [Range(0,1), Tooltip("Altura relativa: acima clareia, abaixo escurece. Zero mantém a paleta original.")]
+    public float AltitudeContrast = .6f;
+    [Min(.1f), Tooltip("Desnível em metros para atingir contraste máximo.")] public float AltitudeSpan = 10;
+    [Range(0,.8f), Tooltip("Redução de tamanho dos ecos distantes nos dois mapas. Zero desativa.")]
+    public float DistanceSizeFalloff = .45f;
     [Tooltip("Marcar altura por collider.")] public bool ShowRelativeAltitude;
     [Min(0), Tooltip("Faixa de equivalência em metros.")] public float AltitudeTolerance = 0.5f;
     [Range(0,2), Tooltip("Casas decimais da altitude.")] public int AltitudeLabelPrecision;

@@ -16,7 +16,7 @@ public sealed class InventoryComponent : MonoBehaviour
 
     /// <summary>Quantidade de posições, incluindo vazias.</summary>
     public int Count => slots.Length;
-    /// <summary>Índice selecionado a partir de zero, ou -1 antes de iniciar.</summary>
+    /// <summary>Índice selecionado a partir de zero, ou -1 sem seleção.</summary>
     public int SelectedIndex { get; private set; } = -1;
     /// <summary>Notifica a seleção ou alteração de conteúdo.</summary>
     public event Action Changed;
@@ -72,6 +72,18 @@ public sealed class InventoryComponent : MonoBehaviour
         if (next != holder.CurrentItem && !holder.EquipItem(next)) return false;
         if (SelectedIndex == index) return true;
         SelectedIndex = index;
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>Repete o comando no slot ativo para liberar as mãos sem mover o item.</summary>
+    public bool ToggleSlot(int index)
+    {
+        if (index < 0 || index >= Count || !isActiveAndEnabled) return false;
+        if (SelectedIndex != index) return SelectSlot(index);
+        if (!holder) holder = GetComponent<ItemHolderComponent>();
+        if (holder.HasItem && !holder.EquipItem(null)) return false;
+        SelectedIndex = -1;
         Changed?.Invoke();
         return true;
     }

@@ -45,7 +45,7 @@ public sealed class PlayerItemController : MonoBehaviour
 
     private void SelectSlot(int index)
     {
-        if (inventory && dragging < 0) inventory.SelectSlot(index);
+        if (inventory && dragging < 0) inventory.ToggleSlot(index);
     }
 
     private void PrimaryPressed()
@@ -68,7 +68,7 @@ public sealed class PlayerItemController : MonoBehaviour
         }
         if (dragging < 0 || !panel || !inventory) return;
         int destination = panel.SlotAt(input.InventoryPointer);
-        if (destination == dragging) inventory.SelectSlot(destination);
+        if (destination == dragging) inventory.ToggleSlot(destination);
         else if (destination >= 0 && inventory.GetItem(dragging)) inventory.SwapSlots(dragging, destination);
         panel.DraggedIndex = dragging = -1;
     }

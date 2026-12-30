@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45e115eb60a308aba471840e32c0d9c, type: 3}
+  m_Name: MoonpoolDemo
+  m_EditorClassIdentifier: Assembly-CSharp::InternalExternalStructureBlueprint
+  id: 85ebbaa9205c4082b86552d73ffa9124
+  structureName: MoonpoolDemo
+  models: {fileID: 11400000, guid: 7418661156817b15ebb9fb2b5e3dc705, type: 2}
+  cellSize: {x: 5, y: 4, z: 5}
+  wallThickness: 0.1
+  nodes:
+  - id: 7dd8a9e753814d27b629bc0071ef46f7
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    access:
+    - id: da85d54e81e540c498e546e1118ee68f
+      linkedId: 9629552f2e9648ef85daffcdba56d81e
+      side: 0
+      position: {x: 0, y: -2, z: 0}
+      rotation: {x: 0, y: 0.7071068, z: 0.7071068, w: 0}
+      dimensions: {x: 2.4, y: 2.4}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      traversal: 0
+      view: 0
+    - id: 9629552f2e9648ef85daffcdba56d81e
+      linkedId: da85d54e81e540c498e546e1118ee68f
+      side: 1
+      position: {x: 0, y: -2, z: 0}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+      dimensions: {x: 2.4, y: 2.4}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      traversal: 0
+      view: 0
+    pool:
+      enabled: 1
+      cell: {x: 0, y: 0, z: 0}
+      water: {fileID: 11400000, guid: 7ffd72e227213a0f68814c9b00261fb9, type: 2}
+      opening: {x: 2.4, y: 2.4}
+      deck: 1.1
+      waterHeight: 1.15
+      rim: 0.12
+      floodedVolume: 6
+      innerId: da85d54e81e540c498e546e1118ee68f
+      outerId: 9629552f2e9648ef85daffcdba56d81e
+    faces:
+    - cell: {x: 0, y: 0, z: 0}
+      normal: {x: 0, y: -1, z: 0}
+      side: 0
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.4, y: 2.4}
+      margin: 0.12
+    - cell: {x: 0, y: 0, z: 0}
+      normal: {x: 0, y: -1, z: 0}
+      side: 1
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.4, y: 2.4}
+      margin: 0.12
+    parts:
+    - type: room
+      anchor: {x: 0, y: 0, z: 0}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: 0}
+    props:
+    - id: 61e9d5143a9847d4be045f4a5c3cd67e
+      type: loose
+      side: 0
+      position: {x: 1.8, y: -0.5, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+    links: []

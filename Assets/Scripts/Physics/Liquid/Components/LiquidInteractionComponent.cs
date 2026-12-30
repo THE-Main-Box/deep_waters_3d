@@ -210,11 +210,20 @@ public sealed class LiquidInteractionComponent : MonoBehaviour, ILiquidInteracta
         else ExitedLiquid?.Invoke();
     }
 
+    private Transform displacementSource;
+
+    /// <summary>Optional dedicated trigger shapes for displaced volume, independent of solid panels.</summary>
+    public void SetDisplacementSource(Transform source)
+    {
+        displacementSource=source;
+        InvalidateGeometry();
+    }
+
     private void FindContacts()
     {
         if (geometryDirty)
         {
-            GetComponentsInChildren(true,colliders);
+            (displacementSource?displacementSource:transform).GetComponentsInChildren(true,colliders);
             geometryDirty=false;
         }
         wakeRegion=null;
@@ -223,7 +232,7 @@ public sealed class LiquidInteractionComponent : MonoBehaviour, ILiquidInteracta
         LowestPoint=HighestPoint=transform.position;
         foreach (var c in colliders)
         {
-            if (!c || !c.enabled || !c.gameObject.activeInHierarchy || c.isTrigger ||
+            if (!c || !c.enabled || !c.gameObject.activeInHierarchy || (c.isTrigger && !displacementSource) ||
                 (body ? c.attachedRigidbody!=body : c!=controller)) continue;
             var g=LiquidGeometry.Read(c);
             if (shapes.Count==0 || g.Low.y<LowestY) LowestPoint=g.Low;
@@ -401,9 +410,16 @@ public sealed class LiquidInteractionComponent : MonoBehaviour, ILiquidInteracta
         surface.ApplyInteraction(pos,vertical*gain,relative*(.25f*gain));
     }
 
+    /// <summary>Reacquire contacts immediately without applying a second physics step.</summary>
+    public void RefreshAfterTransfer()
+    {
+        ClearState();
+        if(isActiveAndEnabled) Step(0);
+    }
+
     private void Step(float dt)
     {
-        if (dt<=0 || !isActiveAndEnabled) return;
+        if (dt<0 || !isActiveAndEnabled) return;
         SyncMass();
         ResetForces();
         FindContacts();
@@ -418,6 +434,7 @@ public sealed class LiquidInteractionComponent : MonoBehaviour, ILiquidInteracta
         }
         SetContact(contacts.Count>0);
         if (!isActiveAndEnabled) return;
+        if(dt==0) return;
         DisturbSurface(dt);
         if (!InLiquid) return;
         if (EffectsActive)

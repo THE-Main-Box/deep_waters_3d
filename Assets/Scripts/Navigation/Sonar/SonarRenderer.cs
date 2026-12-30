@@ -10,12 +10,14 @@ public sealed class SonarRenderer : MonoBehaviour
 
     private readonly List<Vector3> vertices = new();
     private readonly List<Vector4> attributes = new();
-    private float latestArrival;
+    private float latestArrival, storedRadius;
+    private Vector3 storedCenter;
+    internal float MapRange => lastMap.x;
     private readonly List<Vector4> offsets = new();
     private static readonly int[] Cube = { 0,2,1,1,2,3, 4,5,6,5,7,6, 0,1,4,1,5,4,
         2,6,3,3,6,7, 0,4,2,2,4,6, 1,3,5,3,7,5 };
     private SonarRenderMode builtMode;
-    private Vector4 lastStyle;
+    private Vector4 lastStyle, lastDepthCues;
     private readonly List<int> indices = new();
     private readonly Color[] palette = new Color[6];
     private readonly Vector2[] corners = { new(-1,-1), new(-1,1), new(1,1), new(1,-1) };
@@ -119,10 +121,13 @@ public sealed class SonarRenderer : MonoBehaviour
         indices.Clear();
         offsets.Clear();
         latestArrival = float.NegativeInfinity;
+        storedCenter = sonar.CurrentPing.Id == 0 ? transform.position : sonar.PingOrigin;
+        storedRadius = 0;
         builtMode = Visual.RenderMode;
         foreach (var node in grid.Nodes)
         {
             var p = node.Value;
+            storedRadius = Mathf.Max(storedRadius,(p.Position-storedCenter).sqrMagnitude);
             latestArrival = Mathf.Max(latestArrival,p.VisibleFrom);
             int start = vertices.Count;
             if (builtMode != SonarRenderMode.Points)
@@ -147,6 +152,7 @@ public sealed class SonarRenderer : MonoBehaviour
             indices.Add(start); indices.Add(start + 2); indices.Add(start + 3);
         }
         if (vertices.Count == 0) latestArrival = 0;
+        storedRadius = Mathf.Sqrt(storedRadius);
         mesh.Clear();
         mesh.SetVertices(vertices);
         mesh.SetUVs(0, attributes);
@@ -205,7 +211,14 @@ public sealed class SonarRenderer : MonoBehaviour
             changed |= !palette[i].Equals(color);
             palette[i] = color;
         }
-        var map = new Vector4(sonar.DisplayRange, Visual.PointSize / resolution, Visual.Opacity, horizontal && Visual.ShowGrid ? 1 : 0);
+        float extent = sonar.DisplayRange;
+        if (expanded && Visual.FitSpatialMap)
+        {
+            if (vertices.Count>0) extent = Mathf.Max(extent,storedRadius + Vector3.Distance(observer.position,storedCenter));
+            // Para uma esfera unitária o raio projetado é focal / sqrt(distância² - 1).
+            lens.x = Mathf.Max(lens.x, Mathf.Sqrt(1 + lens.y*lens.y / (.95f*.95f)));
+        }
+        var map = new Vector4(extent, Visual.PointSize / resolution, Visual.Opacity, horizontal && Visual.ShowGrid ? 1 : 0);
         var style = new Vector4(Mathf.Clamp(Visual.PlayerSize, 4, resolution * 0.25f) * 2f / resolution,
             Mathf.Max(0.001f, Visual.VoxelSize), Mathf.Max(0, Visual.Intensity), horizontal ? 0 : 1);
         bool fading = Visual.FadeOverTime && vertices.Count > 0 &&
@@ -215,6 +228,9 @@ public sealed class SonarRenderer : MonoBehaviour
         var fades = new Vector4(PingTiming.Positive(Visual.PointFadeInDuration), PingTiming.Positive(Visual.PointFadeOutDuration),0,0);
         var modulation = new Vector4(Visual.FadeByHorizontalDistance ? 1 : 0, Visual.FadeByDistance ? 1 : 0,
             Visual.FadeByAltitude ? 1 : 0, PingTiming.Opacity(Visual.MinimumSpatialOpacity));
+        var cues = new Vector4(Mathf.Clamp01(Visual.AltitudeContrast), Mathf.Max(.1f, Visual.AltitudeSpan),
+            Mathf.Max(0,Visual.AltitudeTolerance), Mathf.Clamp(Visual.DistanceSizeFalloff,0,.8f));
+        changed |= !lastDepthCues.Equals(cues);
         var shot = sonar.CurrentPing;
         float ringAlpha = sonar.PulseActive && (horizontal && Visual.ShowPingRing || expanded && Visual.ShowPingSphere)
             ? shot.OpacityAt(Time.time) : 0;
@@ -237,6 +253,7 @@ public sealed class SonarRenderer : MonoBehaviour
             material.SetVector("_Cone",new Vector4(Vector3.Dot(shot.Direction,right),Vector3.Dot(shot.Direction,up),
                 Mathf.Cos(shot.EmissionAngle*Mathf.Deg2Rad*0.5f),PingTiming.Opacity(Visual.RingEdgeSoftness)));
         }
+        material.SetVector("_DepthCues",lastDepthCues=cues);
         material.SetVector("_Fades",lastFades=fades);
         material.SetVector("_Modulation",lastModulation=modulation);
         lastBand = band;

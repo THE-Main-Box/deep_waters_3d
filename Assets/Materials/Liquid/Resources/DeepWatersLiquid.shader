@@ -11,12 +11,20 @@ Shader "Hidden/DeepWaters/Liquid"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
         int _RegionCount, _RegionIndex;
+        float4 _EntryPlane;
         float4 _CenterY[16], _Box[16], _Axis[16], _Optics[16], _WaterFog[16], _Tint[16];
         float4 _Surface, _Glint, _Waves, _WaveDir;
 
         float3 ScenePoint(float2 uv)
         {
             float z=SampleSceneDepth(uv);
+            // An oblique projection can put the clear-depth plane behind the eye.
+            // Recover the sky ray from the near plane instead of unprojecting infinity.
+            if (any(_EntryPlane.xyz != 0) && z == UNITY_RAW_FAR_CLIP_VALUE)
+            {
+                float3 nearWorld=ComputeWorldSpacePosition(uv,UNITY_NEAR_CLIP_VALUE,UNITY_MATRIX_I_VP);
+                return _WorldSpaceCameraPos + normalize(nearWorld-_WorldSpaceCameraPos)*_ProjectionParams.z;
+            }
             #if !UNITY_REVERSED_Z
                 z=lerp(UNITY_NEAR_CLIP_VALUE,1,z);
             #endif
@@ -73,16 +81,32 @@ Shader "Hidden/DeepWaters/Liquid"
             return float2(max(0,Max3(lo.x,lo.y,lo.z)),min(distanceToPixel,Min3(hi.x,hi.y,hi.z)));
         }
 
+        float4 Medium(int i,float meters)
+        {
+            float4 fog=_WaterFog[i], tint=_Tint[i];
+            float t=exp(-meters*fog.a);
+            float w=tint.a*(1-exp(-meters*.25));
+            return float4(fog.rgb*(1-t)+tint.rgb*w*t,t*(1-w)*exp(-meters*_Optics[i].z));
+        }
+
         // RGB aditivo e transmissão escalar, compostos uma única vez com o destino.
-        float4 Transmission(float3 world)
+        float4 Transmission(float3 world, bool shadeSurface=true)
         {
             float3 eye=_WorldSpaceCameraPos;
             float len=length(world-eye);
             float3 ray=(world-eye)/max(len,1e-6);
+            float along=dot(_EntryPlane.xyz,ray);
+            if(along>1e-5)
+            {
+                float start=clamp(-dot(_EntryPlane,float4(eye,1))/along,0,len);
+                eye+=start*ray;
+                len-=start;
+            }
             float2 span=Interval(0,eye,ray,len);
             int chosen=0;
             float dist=max(0,span.y-span.x);
             int endpoint=0;
+            float4 path=float4(0,0,0,1);
             #if defined(LIQUID_MULTIPLE)
             {
                 // Ordenar só intervalos atingidos. Usar o líquido mais próximo, com desempate por prioridade.
@@ -109,11 +133,18 @@ Shader "Hidden/DeepWaters/Liquid"
                 {
                     int id=ids[j];
                     if (_Box[id].w!=_Box[chosen].w) continue;
-                    dist+=max(0,hits[j].y-max(hits[j].x,end));
+                    float meters=hits[j].y-max(hits[j].x,end);
+                    if (meters<=0) continue;
+                    float4 segment=Medium(id,meters);
+                    path.rgb+=path.a*segment.rgb;
+                    path.a*=segment.a;
+                    dist+=meters;
                     if (hits[j].y>end) { end=hits[j].y; endpoint=id; }
                 }
                 span.y=end;
             }
+            #else
+            path=Medium(0,dist);
             #endif
             if (dist<=0) return float4(0,0,0,1);
             float4 p=_Optics[endpoint];
@@ -122,11 +153,8 @@ Shader "Hidden/DeepWaters/Liquid"
             level+=Elevation(endpoint,LocalVector(endpoint,world-_CenterY[endpoint].xyz).xz);
             #endif
             float depth=span.y>=len ? max(0,level-world.y) : 0;
-            float light=max(p.y,exp(-depth*p.x))*exp(-dist*p.z);
-            float4 fog=_WaterFog[chosen], tint=_Tint[chosen];
-            float t=exp(-dist*fog.a);
-            float w=tint.a*(1-exp(-dist*.25));
-            return float4(fog.rgb*(1-t)+tint.rgb*w*t,t*(1-w)*light);
+            if(shadeSurface) path.a*=max(p.y,exp(-depth*p.x));
+            return path;
         }
         ENDHLSL
 
@@ -151,6 +179,7 @@ Shader "Hidden/DeepWaters/Liquid"
         Pass
         {
             Name "Free surface"
+            ZTest LEqual
             Blend SrcAlpha OneMinusSrcAlpha, Zero One
             HLSLPROGRAM
             #pragma target 3.5
@@ -243,6 +272,40 @@ Shader "Hidden/DeepWaters/Liquid"
                     }
                 }
                 return float4(color,alpha);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Portal transmission"
+            ZTest Equal ZWrite Off Cull Off
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma multi_compile_local _ LIQUID_MULTIPLE
+            #pragma multi_compile_local _ LIQUID_DYNAMIC
+            #pragma vertex PortalVertex
+            #pragma fragment PortalFragment
+            TEXTURE2D(_PortalMap);
+            SAMPLER(sampler_PortalMap);
+            struct PortalPoint { float4 pos:SV_POSITION; float3 world:TEXCOORD0; };
+            PortalPoint PortalVertex(float3 p:POSITION)
+            {
+                PortalPoint o;
+                o.world=TransformObjectToWorld(p);
+                o.pos=TransformObjectToHClip(p);
+                #if UNITY_REVERSED_Z
+                    o.pos.z=min(o.pos.z,o.pos.w*UNITY_NEAR_CLIP_VALUE);
+                #else
+                    o.pos.z=max(o.pos.z,o.pos.w*UNITY_NEAR_CLIP_VALUE);
+                #endif
+                return o;
+            }
+            half4 PortalFragment(PortalPoint input):SV_Target
+            {
+                float2 uv=GetNormalizedScreenSpaceUV(input.pos);
+                float4 path=Transmission(input.world,false);
+                return half4(path.rgb+path.a*SAMPLE_TEXTURE2D(_PortalMap,sampler_PortalMap,uv).rgb,1);
             }
             ENDHLSL
         }

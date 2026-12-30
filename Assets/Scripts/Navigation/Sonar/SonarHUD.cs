@@ -175,7 +175,7 @@ public sealed class SonarHUD : MonoBehaviour
         {
             int count=0;
             var band=style.AltitudeBand;
-            float range=sonar.DisplayRange;
+            float range=display.MapRange;
             foreach (var node in sonar.Grid.Nodes)
             {
                 var p=node.Value;

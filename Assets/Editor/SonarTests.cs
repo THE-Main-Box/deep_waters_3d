@@ -187,6 +187,71 @@ public class SonarTests
         }
     }
 
+    [Test]
+    public void WideEchoCoversDistantTerrainInAllQuadrants()
+    {
+        var data = new TerrainData { heightmapResolution = 33, size = new Vector3(64, 2, 64) };
+        var terrain = Terrain.CreateTerrainGameObject(data);
+        try
+        {
+            terrain.transform.position = entity.transform.position - new Vector3(32, 2, 32);
+            Physics.SyncTransforms();
+            sonar.Data.Resolution = 64;
+            sonar.Data.Range = 25;
+            sonar.Data.TerrainEcho = true;
+            sonar.Data.TerrainEchoBudget = 256;
+            sonar.Data.StopOnHit = false;
+            Assert.True(sonar.Ping());
+            for (int i=0;i<5;i++) Invoke(sonar,"Update");
+            Assert.False(sonar.IsPinging);
+            int quadrants=0;
+            foreach (var p in sonar.Grid.Points)
+            {
+                var delta=p.Position-sonar.PingOrigin;
+                Assert.LessOrEqual(delta.magnitude,25.001f);
+                if (delta.magnitude>20)
+                    quadrants |= 1 << ((delta.x>0?1:0)+(delta.z>0?2:0));
+            }
+            Assert.AreEqual(15,quadrants);
+            Assert.Greater(sonar.TerrainEchoHits,240);
+        }
+        finally { Object.DestroyImmediate(terrain); Object.DestroyImmediate(data); }
+    }
+
+    [TestCase(0)]
+    [TestCase(20)]
+    [TestCase(90)]
+    public void WideEchoFillsOnlyTheDirectionalCone(float pitch)
+    {
+        var data=new TerrainData { heightmapResolution=33,size=new Vector3(64,2,64) };
+        var terrain=Terrain.CreateTerrainGameObject(data);
+        try
+        {
+            terrain.transform.position=entity.transform.position-new Vector3(32,2,32);
+            Physics.SyncTransforms();
+            sonar.Data.Resolution=128;
+            sonar.Data.Range=25;
+            sonar.Data.StopOnHit=false;
+            sonar.Data.TerrainEcho=true;
+            sonar.Data.TerrainEchoBudget=512;
+            sonar.Data.LocalDirection=Quaternion.Euler(pitch,35,0)*Vector3.forward;
+            Assert.True(sonar.PingDirectional());
+            for(int i=0;i<10;i++) Invoke(sonar,"Update");
+            Assert.False(sonar.IsPinging);
+            Assert.Greater(sonar.TerrainEchoHits,100);
+            float farthest=0;
+            foreach(var p in sonar.Grid.Points)
+            {
+                var delta=p.Position-sonar.PingOrigin;
+                Assert.LessOrEqual(Vector3.Angle(delta,sonar.CurrentPing.Direction),30.01f);
+                Assert.LessOrEqual(delta.magnitude,25.001f);
+                farthest=Mathf.Max(farthest,delta.magnitude);
+            }
+            if (pitch<30) Assert.Greater(farthest,23);
+        }
+        finally { Object.DestroyImmediate(terrain); Object.DestroyImmediate(data); }
+    }
+
     [TestCase(true)]
     [TestCase(false)]
     public void TerrainEchoHonorsWallAndAvoidsRecursiveScans(bool stop)
@@ -344,6 +409,87 @@ public class SonarTests
         Put(1, 20, SonarCategory.Unknown);
         grid.Update(data, 33);
         Assert.Zero(grid.Count);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AltitudeAndDistanceCuesRespondWithoutNewRays(bool expanded)
+    {
+        if (SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null) Assert.Ignore("Requer GPU");
+        var display=entity.AddComponent<SonarRenderer>();
+        Invoke(display,"OnEnable");
+        var previous=RenderTexture.active;
+        var read=new Texture2D(128,128);
+        try
+        {
+            display.Visual.ShowGrid=false;
+            display.Visual.PointSize=16;
+            display.SetCategoryColor(SonarCategory.Terrain,Color.red);
+            sonar.Grid.Store(new SonarPoint { Position=entity.transform.position+Vector3.right*18+Vector3.up*10,
+                Category=SonarCategory.Terrain,Intensity=1,DetectionTime=Time.time },sonar.Data);
+            int Count(out float green)
+            {
+                RenderTexture.active=display.Render(128,expanded,false,Vector2.zero);
+                read.ReadPixels(new Rect(0,0,128,128),0,0);
+                green=0;
+                int count=0;
+                for(int x=80;x<128;x++) for(int y=0;y<128;y++)
+                {
+                    var c=read.GetPixel(x,y);
+                    if(c.r<.85f) continue;
+                    count++;
+                    green=Mathf.Max(green,c.g);
+                }
+                return count;
+            }
+            int modified=Count(out float bright);
+            display.Visual.AltitudeContrast=display.Visual.DistanceSizeFalloff=0;
+            int original=Count(out float plain);
+            Assert.Greater(bright,plain+.1f);
+            Assert.Greater(original,modified);
+            Assert.Zero(sonar.RaysProcessed);
+        }
+        finally
+        {
+            RenderTexture.active=previous;
+            Object.DestroyImmediate(read);
+            Invoke(display,"OnDisable");
+        }
+    }
+
+    [Test]
+    public void SpatialFitKeepsDistantTerrainVisibleAfterMoving()
+    {
+        if (SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null) Assert.Ignore("Requer GPU");
+        var display=entity.AddComponent<SonarRenderer>();
+        Invoke(display,"OnEnable");
+        var previous=RenderTexture.active;
+        var read=new Texture2D(128,128);
+        try
+        {
+            display.Visual.PointSize=8;
+            display.SetCategoryColor(SonarCategory.Terrain,Color.red);
+            sonar.Grid.Store(new SonarPoint { Position=entity.transform.position+Vector3.right*29,
+                Category=SonarCategory.Terrain, Intensity=1, DetectionTime=Time.time },sonar.Data);
+            entity.transform.position-=Vector3.right*10;
+            bool Visible(bool fit)
+            {
+                display.Visual.FitSpatialMap=fit;
+                RenderTexture.active=display.Render(128,true,false,Vector2.zero,1.1f,40);
+                read.ReadPixels(new Rect(0,0,128,128),0,0);
+                for(int x=80;x<128;x++) if(read.GetPixel(x,64).r>.85f) return true;
+                return false;
+            }
+            Assert.False(Visible(false));
+            Assert.True(Visible(true));
+            Assert.AreEqual(1,sonar.StoredPoints);
+        }
+        finally
+        {
+            RenderTexture.active=previous;
+            Object.DestroyImmediate(read);
+            Invoke(display,"OnDisable");
+        }
     }
 
     [Test]
@@ -559,6 +705,8 @@ public class SonarTests
             Assert.Less(Read(64,96).g,0.5f);
             display.Visual.RingOpacity=1;
             display.Visual.ExpandedView=MapViewMode.Spatial;
+            // Esta leitura usa o pixel da borda da esfera na distância orbital manual de 1,45.
+            display.Visual.FitSpatialMap=false;
             display.Visual.ShowPingSphere=true;
             display.Visual.SphereOpacity=1;
             RenderTexture.active=display.Render(128,true,false,Vector2.zero);

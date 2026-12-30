@@ -78,6 +78,9 @@ public sealed class SonarComponent : MonoBehaviour
     }
     private readonly List<TerrainSeed> seeds = new();
     private readonly HashSet<Vector3Int> patches = new();
+    private readonly Dictionary<TerrainCollider, SpatialSurface> tiles = new();
+    private bool wideTerrain;
+    private float terrainYaw, terrainHalfAngle, terrainRadius;
     private int echoBudget, rayStride, echoStride, echoCapacity;
     private float footprint, activeRadius;
     private float echoRadius, patchSize, coneCos;
@@ -133,6 +136,8 @@ public sealed class SonarComponent : MonoBehaviour
         blockers = config.BlockingMask;
         budget = Mathf.Clamp(config.RaysPerFrame, 1, 65536);
         seeds.Clear();
+        tiles.Clear();
+        wideTerrain = config.WideTerrainEcho && !StopOnHit;
         patches.Clear();
         TerrainEchoProcessed = TerrainEchoHits = 0;
         echoBudget = config.TerrainEcho ? Mathf.Clamp(config.TerrainEchoBudget, 1, 16384) : 0;
@@ -220,7 +225,7 @@ public sealed class SonarComponent : MonoBehaviour
             if (RaysProcessed == CurrentPing.Resolution && echoBudget > 0)
             {
                 // Limitar a densidade pelo tamanho das células e pular a fase sem terreno.
-                echoBudget = Mathf.Min(echoBudget, echoCapacity);
+                if (tiles.Count == 0) echoBudget = Mathf.Min(echoBudget, echoCapacity);
                 echoStride = SpreadStride(echoBudget);
             }
         }
@@ -232,8 +237,30 @@ public sealed class SonarComponent : MonoBehaviour
         IsPinging = RaysRemaining != 0;
     }
 
-    private void AddTerrainSeed(RaycastHit hit)
+    private void AddTerrainSeed(RaycastHit hit, SpatialSurface surface)
     {
+        if (wideTerrain && hit.collider is TerrainCollider tile)
+        {
+            if (tiles.Count == 0)
+            {
+                // Projeção do cone em XZ. Se inclui um polo, cobrir todos os azimutes.
+                var axis = CurrentPing.Direction;
+                terrainYaw = Mathf.Atan2(axis.z, axis.x);
+                terrainHalfAngle = Mathf.PI;
+                terrainRadius = CurrentPing.Range;
+                float horizontal = new Vector2(axis.x,axis.z).magnitude;
+                if (coneCos > Mathf.Abs(axis.y))
+                    terrainHalfAngle = Mathf.Asin(Mathf.Clamp01(Mathf.Sqrt(1-coneCos*coneCos)/horizontal));
+                if (coneCos > horizontal)
+                {
+                    float slope = Mathf.Acos(horizontal) - CurrentPing.EmissionAngle*Mathf.Deg2Rad*.5f;
+                    float height = Mathf.Max(Mathf.Abs(tile.bounds.max.y-PingOrigin.y),Mathf.Abs(tile.bounds.min.y-PingOrigin.y));
+                    terrainRadius = Mathf.Min(terrainRadius,height / Mathf.Max(1e-6f,Mathf.Tan(slope)));
+                }
+            }
+            tiles.TryAdd(tile, surface);
+            return;
+        }
         if (seeds.Count >= 16384 || !patches.Add(Vector3Int.FloorToInt(hit.point / patchSize))) return;
         float radius = footprint > 0
             ? Mathf.Min(echoRadius, Mathf.Max(2 * Data.CellSize, hit.distance * footprint))
@@ -247,6 +274,34 @@ public sealed class SonarComponent : MonoBehaviour
 
     private void RefineTerrain(int index, float now)
     {
+        if (tiles.Count > 0)
+        {
+            // Amostrar por área horizontal, inclusive longe dos impactos rasantes do emissor.
+            float angleXZ = terrainYaw + terrainHalfAngle * (2*Mathf.Repeat(index*.381966f,1)-1);
+            float r = terrainRadius * Mathf.Sqrt((index + .5f) / echoBudget);
+            var point = PingOrigin + new Vector3(Mathf.Cos(angleXZ)*r, 0, Mathf.Sin(angleXZ)*r);
+            foreach (var pair in tiles)
+            {
+                var tile = pair.Key;
+                if (!tile || !tile.enabled || !tile.gameObject.activeInHierarchy || tile.isTrigger ||
+                    (mask & (1 << tile.gameObject.layer)) == 0) continue;
+                var bounds = tile.bounds;
+                if (point.x < bounds.min.x || point.x > bounds.max.x ||
+                    point.z < bounds.min.z || point.z > bounds.max.z) continue;
+                point.y = bounds.max.y + 1;
+                if (!tile.Raycast(new Ray(point,Vector3.down),out var hit,bounds.size.y + 2)) return;
+                var surface = pair.Value;
+                if (surface && surface.isActiveAndEnabled && !surface.Detectable) return;
+                echoCenter = PingOrigin;
+                activeRadius = CurrentPing.Range;
+                var delta = hit.point - PingOrigin;
+                hit.distance = delta.magnitude;
+                if (CurrentPing.DirectionalPing && Vector3.Dot(delta,CurrentPing.Direction) < coneCos * hit.distance) return;
+                StoreEcho(hit,surface,now,true);
+                return;
+            }
+            return;
+        }
         // Distribuir o orçamento por toda a área atingida, inclusive quando há mais áreas que raios.
         int n = seeds.Count;
         int slot = n > echoBudget ? index * n / echoBudget : index % n;
@@ -336,7 +391,7 @@ public sealed class SonarComponent : MonoBehaviour
                 return category;
             TerrainEchoHits++;
         }
-        else if (echoBudget > 0 && category == SonarCategory.Terrain) AddTerrainSeed(hit);
+        else if (echoBudget > 0 && category == SonarCategory.Terrain) AddTerrainSeed(hit, surface);
         if (ShowClassificationDebug)
         {
             LastClassificationReason = reason;

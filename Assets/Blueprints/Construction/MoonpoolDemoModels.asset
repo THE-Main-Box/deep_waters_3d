@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dd7183a531943614b99d191b1963965, type: 3}
+  m_Name: MoonpoolDemoModels
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSet
+  parts:
+  - id: room
+    displayName: Room
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 80c1b6981621b00a79d0ee8f7e3bd719, type: 2}
+    footprint:
+    - {x: 0, y: 0, z: 0}
+    ports: 15
+    allowVertical: 1
+    openByDefault: 1
+    interiorPrefab: {fileID: 0}
+    interiorMaterial: {fileID: 2100000, guid: 987ff1b6be3984906a8dd71088b38afc, type: 2}
+    mass: 74000
+    volume: 80
+    centerOfMass: {x: 0, y: -0.5, z: 0}
+    contributesToMass: 1
+    contributesToVolume: 1
+  props:
+  - id: crate
+    displayName: Crate
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 76743bd7dfda4cab1972ea2c775777d3, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1, y: 1, z: 1}
+  - id: tank
+    displayName: Tank
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 76743bd7dfda4cab1972ea2c775777d3, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 2
+    size: {x: 0.8, y: 1, z: 0.8}
+  - id: panel
+    displayName: Panel
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 80c1b6981621b00a79d0ee8f7e3bd719, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 2, y: 1, z: 0.2}
+  - id: loose
+    displayName: Loose cargo
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 76743bd7dfda4cab1972ea2c775777d3, type: 2}
+    physical: 1
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.5, y: 0.5, z: 0.5}
