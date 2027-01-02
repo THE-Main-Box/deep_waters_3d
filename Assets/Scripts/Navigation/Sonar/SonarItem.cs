@@ -30,8 +30,9 @@ public sealed class SonarItem : ItemComponent, IUsableItem, IModifiedPrimary
     {
         sonar.enabled = equipped;
         display.enabled = equipped;
-        hud.Visible = equipped;
-        hud.enabled = equipped;
+        bool present=equipped && (!Holder || !Holder.TryGetComponent<PlayerIdentity>(out var owner) || owner.IsLocal);
+        hud.Visible = present;
+        hud.enabled = present;
     }
 
     /// <summary>Ativa a instância armazenada e ignora os colliders do portador.</summary>

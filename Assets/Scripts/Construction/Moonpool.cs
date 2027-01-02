@@ -2,10 +2,11 @@ using System;
 using UnityEngine;
 using B=InternalExternalStructureBlueprint;
 
-/// <summary>One rectangular well per node. Levels in metres above the lower face.</summary>
+/// <summary>Rectangular well identified by its interior anchor. Levels in metres above the lower face.</summary>
 [Serializable]
 public sealed class Moonpool
 {
+    public string label="Moonpool";
     public bool enabled;
     [Tooltip("Lowest X/Z tile of the rectangle.")]
     public Vector3Int cell;
@@ -53,6 +54,11 @@ public sealed class Moonpool
         for(int x=0;x<Tiles.x;x++)
         {
             var c=cell+new Vector3Int(x,0,z);
+            var owner=node.AtPool(c);
+            if(owner!=null && owner.innerId!=innerId) return $"Moonpool overlap at {c}.";
+            if(owner==null)
+                for(int i=0;i<2;i++)
+                    if(node.Face(c,Vector3Int.down,(Side)i) is {partial:true} or {state:not FaceState.Automatic}) return $"Existing floor opening at {c}.";
             var part=node.GetPart(c);
             if(part==null || node.GetPart(c+Vector3Int.down)!=null) return $"Choose an occupied bottom tile at {c}.";
             var type=data.models.Part(part.type);
@@ -70,37 +76,29 @@ public sealed class Moonpool
             node.OpenFace(data.models,node.Face(c,d,Side.Exterior)) && !node.Face(c,d,Side.Exterior).partial;
     }
 
-    // Keep the rim at the perimeter only. Adjacent tiles meet with no divider.
-    void CutFloor(B data,B.Node node,Side side)
+    /// <summary>One opening per side, regardless of the number of tiles below the water.</summary>
+    public FaceOpening Floor(Vector3 size,Side side)
     {
-        var size=data.cellSize;
-        var border=(Span(size)-opening)*.5f;
-        for(int z=0;z<Tiles.y;z++)
-        for(int x=0;x<Tiles.x;x++)
-        {
-            var low=new Vector2(x==0?border.x:0,z==0?border.y:0);
-            var high=new Vector2(x==Tiles.x-1?border.x:0,z==Tiles.y-1?border.y:0);
-            var dimensions=new Vector2(size.x,size.z)-low-high;
-            node.SetFace(data,new FaceOpening{cell=cell+new Vector3Int(x,0,z),normal=Vector3Int.down,
-                side=side,state=FaceState.Open,partial=low!=Vector2.zero || high!=Vector2.zero,
-                size=dimensions,offset=(low-high)*.5f,margin=Tiles==Vector2Int.one?rim:0});
-        }
+        var offset=(Span(size)-new Vector2(size.x,size.z))*.5f;
+        return new FaceOpening{cell=cell,normal=Vector3Int.down,side=side,state=FaceState.Open,
+            partial=true,size=opening,offset=offset,margin=rim,id=innerId};
     }
 
     /// <summary>Apply the well atomically after validation. Both anchors share one footprint.</summary>
     public bool Apply(B data,B.Node node)
     {
         if(Problem(data,node)!=null) return false;
-        var previous=node.pool;
+        var previous=node.pools.Find(p=>p.innerId==innerId);
         // Resizing the well must preserve traversal, rendering and open/closed state.
         var inner=node.access.Find(a=>a.id==innerId);
         var outer=node.access.Find(a=>a.id==outerId);
         if(previous!=null && previous.enabled) previous.Remove(node);
-        enabled=true;
+        enabled=false;
+        if(string.IsNullOrEmpty(innerId)) innerId=Guid.NewGuid().ToString("N");
         for(int i=0;i<2;i++)
         {
             var side=(Side)i;
-            CutFloor(data,node,side);
+            node.SetFace(data,Floor(data.cellSize,side));
             var a=(i==0?inner:outer) ?? new B.Access{side=side,portal=true};
             a.position=Bottom(data.cellSize);
             a.dimensions=opening;
@@ -110,7 +108,8 @@ public sealed class Moonpool
             node.access.Add(a);
         }
         node.access[^2].linkedId=outerId;node.access[^1].linkedId=innerId;
-        node.pool=this;
+        enabled=true;
+        node.pools.Add(this);
         return true;
     }
 
@@ -118,6 +117,7 @@ public sealed class Moonpool
     {
         n.access.RemoveAll(a=>a.id==innerId || a.id==outerId);
         n.ResetBottom(this);
+        n.pools.Remove(this);
         enabled=false;
     }
 

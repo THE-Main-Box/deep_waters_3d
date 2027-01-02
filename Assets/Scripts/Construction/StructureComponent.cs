@@ -7,6 +7,8 @@ using Node=InternalExternalStructureBlueprint.Node;
 [DisallowMultipleComponent]
 public sealed class StructureComponent : MonoBehaviour
 {
+    // Stable across regeneration of this instance. Blueprint and equipment IDs remain content-local.
+    public string InstanceId {get;}=System.Guid.NewGuid().ToString("N");
     public Blueprint blueprint;
     [Tooltip("Defaults to this Transform. Assign different frames to separate the two views.")]
     public Transform interiorOrigin, exteriorOrigin;
@@ -20,12 +22,95 @@ public sealed class StructureComponent : MonoBehaviour
     /// <summary>Raised after the geometry and colliders of one side are ready.</summary>
     public event System.Action<Node,Side,Transform> NodeBuilt;
 
+    readonly Dictionary<string,StructureDeviceComponent> devices=new();
+    public int DeviceVersion {get;private set;}
+    public bool RegisterDevice(StructureDeviceComponent device)
+    {
+        if(!device || device.Owner!=this || string.IsNullOrEmpty(device.Id)) return false;
+        if(devices.TryGetValue(device.Id,out var current) && current) return current==device;
+        devices[device.Id]=device;
+        DeviceVersion++;
+        return true;
+    }
+    public void UnregisterDevice(StructureDeviceComponent device)
+    {
+        if(!device || GetDeviceById(device.Id)!=device) return;
+        devices.Remove(device.Id);DeviceVersion++;
+    }
+    public StructureDeviceComponent GetDeviceById(string id)=>
+        !string.IsNullOrEmpty(id) && devices.TryGetValue(id,out var d) && d?d:null;
+    /// <summary>Filter by class or capability, optionally inside one logical node.</summary>
+    public IEnumerable<T> GetDevices<T>(Node node=null) where T:class
+    {
+        foreach(var d in devices.Values) if(d && (node==null || d.Node==node) && d is T result) yield return result;
+    }
+    public PortalComponent Endpoint(Node n,Side side,string id)=>
+        !string.IsNullOrEmpty(id) && views.TryGetValue((n,side),out var v)?v.anchors.GetValueOrDefault(id):null;
+
+    void Install(Node n)
+    {
+        foreach(var p in n.Props)
+        {
+            if(p.devices.Count==0 || p.side==Side.Both || Instance.models.Prop(p.type)?.physical!=false) continue;
+            var t=views[(n,p.side)].Prop(p.id);
+            if(!t) continue;
+            foreach(var s in p.devices)
+            {
+                if(s==null || string.IsNullOrEmpty(s.id)) continue;
+                var d=GetDeviceById(s.id);
+                if(d && d.transform!=t){Debug.LogWarning("Duplicate device "+s.id,this);continue;}
+                if(!d)
+                {
+                    foreach(var existing in t.GetComponents<StructureDeviceComponent>())
+                        if(existing.Settings==s) {d=existing;break;}
+                    if(!d) d=StructureDeviceComponent.Install(t.gameObject,s.kind);
+                }
+                d.Attach(this,n,p,s);
+            }
+        }
+    }
+    public SignalGraph Wiring {get;private set;}
+    int wiredVersion=-1;
+    DeviceBus bus;
+    void FixedUpdate()=>StepWiring(Time.fixedDeltaTime);
+
+    /// <summary>Advance a local signal snapshot in seconds. Runtime scheduling belongs to FixedUpdate.</summary>
+    public void StepWiring(float seconds)
+    {
+        if(!Instance || !isActiveAndEnabled || !float.IsFinite(seconds) || seconds<=0) return;
+        EnsureWiring();
+        bus.Tick(seconds);
+    }
+
+    void EnsureWiring()
+    {
+        if(wiredVersion!=DeviceVersion)
+        {
+            bus?.Disconnect();
+            bus=new DeviceBus(this);
+            Wiring=bus.graph;
+            wiredVersion=DeviceVersion;
+            foreach(var problem in Wiring.errors) Debug.LogWarning(problem,this);
+        }
+    }
+    public void InvalidateWiring(){bus?.Disconnect();bus=null;Wiring=null;wiredVersion=-1;}
+    void OnDisable()=>InvalidateWiring();
+    void ResolveDevices()
+    {
+        foreach(var device in devices.Values) if(device) device.ResolveReferences();
+        // Establish the counter baseline before a button can be pressed in Update.
+        if(isActiveAndEnabled) EnsureWiring();
+    }
+
     void Start() { if(blueprint && !Instance) Generate(); }
     void OnDestroy()=>Clear();
+    GameObject equipment;
     void Clear()
     {
+        if(equipment){equipment.SetActive(false);Release(equipment);}
+        InvalidateWiring();
         foreach(var view in views.Values) view.Dispose();
-        views.Clear();
+        views.Clear();devices.Clear();DeviceVersion++;
         if(Instance) Release(Instance);
     }
 
@@ -35,7 +120,13 @@ public sealed class StructureComponent : MonoBehaviour
         Clear();
         if(!blueprint || !blueprint.models) return;
         Instance=blueprint.Copy();
-        foreach(var n in Instance.Nodes) RebuildNode(n);
+        if(Instance.equipment.asset)
+            equipment=Instantiate(Instance.equipment.asset,exteriorOrigin?exteriorOrigin:transform,false);
+        foreach(var n in Instance.Nodes)
+        {
+            BuildInterior(n);BuildExterior(n);RefreshAnchors(n);Install(n);
+        }
+        ResolveDevices();
     }
 
     public Node AddNode(Vector3 position)
@@ -48,6 +139,9 @@ public sealed class StructureComponent : MonoBehaviour
     public void RemoveNode(Node n)
     {
         if(!Instance.RemoveNode(n)) return;
+        foreach(var p in n.Props)
+            foreach(var s in p.devices)
+                if(s!=null && GetDeviceById(s.id) is StructureDeviceComponent d && d.Node==n) UnregisterDevice(d);
         for(int i=0;i<2;i++)
             if(views.Remove((n,(Side)i),out var v)) v.Dispose();
     }
@@ -57,7 +151,7 @@ public sealed class StructureComponent : MonoBehaviour
     public void RebuildNode(Node n)
     {
         BuildInterior(n); BuildExterior(n);
-        RefreshAnchors(n);
+        RefreshAnchors(n);Install(n);ResolveDevices();
     }
 
     /// <summary>Recreate only endpoint objects after changing logical anchors.</summary>
@@ -74,7 +168,7 @@ public sealed class StructureComponent : MonoBehaviour
             t.SetParent(view.root,false);
             t.SetLocalPositionAndRotation(a.position,a.rotation);
             var gate=t.gameObject.AddComponent<PortalComponent>();
-            gate.id=a.id;gate.size=a.dimensions;gate.isOpen=a.open;
+            gate.transitionDepth=a.transitionDepth;gate.id=a.id;gate.size=a.dimensions;gate.isOpen=a.open;
             gate.sourceSpace=a.side==Side.Interior?inner.root:null;
             gate.traversal=a.traversal;gate.renderMode=a.view;gate.bidirectional=a.bidirectional;
             view.anchors.Add(a.id,gate);
@@ -87,6 +181,8 @@ public sealed class StructureComponent : MonoBehaviour
                 (inner.anchors.TryGetValue(a.linkedId,out var peer) || outer.anchors.TryGetValue(a.linkedId,out peer)))
                 gate.destination=peer;
         }
+        // Direct anchor refresh also replaces the destination's visual children.
+        foreach(var door in GetDevices<StructureDoorComponent>(n)) door.ResolveReferences();
     }
 
     void Build(Node n,Side side,Transform parent)
@@ -104,7 +200,11 @@ public sealed class StructureComponent : MonoBehaviour
     {
         for(int i=0;i<2;i++)
             if(views.TryGetValue((n,(Side)i),out var v)) v.SyncProps(Instance,n);
+        Install(n);ResolveDevices();
+        FixedPropsChanged?.Invoke(n);
     }
+
+    public event System.Action<Node> FixedPropsChanged;
 
     static void Release(Object o)
     {
@@ -180,6 +280,9 @@ public sealed class StructureComponent : MonoBehaviour
         public void RemoveVisual(string key)
         {
             if(!objects.Remove(key,out var t) || !t) return;
+            // Edit mode may destroy the object without invoking MonoBehaviour.OnDisable.
+            foreach(var device in t.GetComponents<StructureDeviceComponent>())
+                if(device.Owner) device.Owner.UnregisterDevice(device);
             t.gameObject.SetActive(false);
             Release(t.gameObject);
         }
@@ -197,7 +300,8 @@ public sealed class StructureComponent : MonoBehaviour
             {
                 objects[p.id]=t=new GameObject(type.ToString()).transform;
                 t.SetParent(root,false);
-                if(type.prefab) Instantiate(type.prefab,t,false);
+                var model=p.model.asset?p.model.asset:type.prefab;
+                if(model) Instantiate(model,t,false);
                 else
                 {
                     var shape=GameObject.CreatePrimitive(type.primitive);
@@ -262,11 +366,12 @@ public sealed class StructureComponent : MonoBehaviour
                         sensor.isTrigger=true;
                     }
                 var prefab=inside?type.interiorPrefab:type.prefab;
-                if(prefab)
+                var variant=(inside?p.inside:p.outside).asset;
+                if(variant || prefab)
                 {
-                    var model=Instantiate(prefab,panels,false);
+                    var model=Instantiate(variant?variant:prefab,panels,false);
                     model.transform.SetLocalPositionAndRotation(Vector3.Scale(p.anchor,size),Quaternion.Euler(0,p.turns*90,0));
-                    continue;
+                    if(prefab) continue;
                 }
                 Material mat=inside?type.interiorMaterial:type.material;
                 if(!mat) mat=fallback;
@@ -291,16 +396,9 @@ public sealed class StructureComponent : MonoBehaviour
                         if(open && !f.partial) continue;
                         Vector2 half=f.Span(size)*.5f;
                         bool shared=node.GetPart(c+d)!=null;
-                        if(!open || !f.Valid(size)) Panel(-half,half);
-                        else
-                        {
-                            var lo=f.offset-f.size*.5f;
-                            var hi=f.offset+f.size*.5f;
-                            Panel(-half,new(lo.x,half.y));
-                            Panel(new(hi.x,-half.y),half);
-                            Panel(new(lo.x,-half.y),new(hi.x,lo.y));
-                            Panel(new(lo.x,hi.y),new(hi.x,half.y));
-                        }
+                        if(!open) Panel(-half,half);
+                        else for(int segment=0;segment<4;segment++)
+                            if(f.Panel(size,c,segment,out var lo,out var hi)) Panel(lo,hi);
 
                         void Panel(Vector2 min,Vector2 max)
                         {
@@ -313,7 +411,7 @@ public sealed class StructureComponent : MonoBehaviour
                             extent[f.V]=max.y-min.y;
                             extent[axis]=Mathf.Min(size[axis],data.wallThickness);
                             // A shared divider has two viewing sides and one physical slab.
-                            if(!shared || sign>0) Box(shared?face:face-(Vector3)d*(extent[axis]*.5f),extent);
+                            if(!shared || sign>0) Box(shared?face:face+(Vector3)d*((inside?1:-1)*extent[axis]*.5f),extent,open && f.partial);
                             var u=Vector3.zero; var v=Vector3.zero;
                             int a=(axis+1)%3,b=(axis+2)%3;
                             u[a]=extent[a]*.5f;
@@ -329,7 +427,8 @@ public sealed class StructureComponent : MonoBehaviour
                     }
                 }
             }
-            if(inside && node.pool is {enabled:true} pool && pool.Problem(data,node)==null &&
+            if(inside) foreach(var pool in node.pools)
+            if(pool.enabled && pool.Problem(data,node)==null &&
                (!PreviewFloor.HasValue || PreviewFloor.Value==pool.cell.y))
             {
                 var center=pool.Bottom(size)+Vector3.up*(pool.deck*.5f);
@@ -343,7 +442,7 @@ public sealed class StructureComponent : MonoBehaviour
                 }
                 if(Application.isPlaying)
                 {
-                    var water=new GameObject("Moonpool");
+                    var water=new GameObject(pool.label);
                     water.transform.SetParent(panels,false);
                     water.AddComponent<MoonpoolComponent>().Build(pool,size);
                 }
@@ -365,10 +464,11 @@ public sealed class StructureComponent : MonoBehaviour
             SyncProps(data,node);
         }
 
-        void Box(Vector3 center,Vector3 size)
+        void Box(Vector3 center,Vector3 size,bool guard)
         {
             var box=panels.gameObject.AddComponent<BoxCollider>();
             box.center=center;
+            if(guard) PassageContact.Apply(box);
             box.size=size;
         }
     }

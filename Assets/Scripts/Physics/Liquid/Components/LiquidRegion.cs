@@ -27,6 +27,13 @@ public sealed class LiquidRegion : MonoBehaviour
         (depthDarkening,minimumLight,lightAbsorption,underwaterFogColor,underwaterFogDensity,waterTint,waterTintIntensity);
 
     // Detecta edições pelo Inspector e por script antes de enviar os parâmetros à câmera.
+    internal List<(Bounds bounds,Liquid visual,float width)> opticalNeighbors;
+    internal void AddOpticalNeighbor(Bounds bounds,Liquid visual,float width)
+    {
+        opticalNeighbors??=new();
+        opticalNeighbors.Add((bounds,visual,width));
+    }
+
     internal bool UseLocalOptics()
     {
         var values=OpticalValues;

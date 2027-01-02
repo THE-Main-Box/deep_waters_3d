@@ -29,7 +29,7 @@ public class Liquid : ScriptableObject
     [Header("Ondulações visuais")]
     [Tooltip("Deslocamento apenas na GPU.")] public bool enableVisualWaves = true;
     [Min(0), Tooltip("Altura máxima em metros.")] public float waveAmplitude = .07f;
-    [Min(0), Tooltip("Ciclos por metro.")] public float waveFrequency = .19f;
+    [Min(0), Tooltip("Frequência das ondulações mais curtas em ciclos por metro. As demais são mais longas.")] public float waveFrequency = .19f;
     [Min(0), Tooltip("Velocidade da onda principal em m/s.")] public float waveSpeed = .65f;
     [Tooltip("Direção global XZ. Zero usa +X.")] public Vector2 waveDirection = new(1,.4f);
     [Min(0), Tooltip("Ganho da inclinação das normais.")] public float normalStrength = 1.6f;

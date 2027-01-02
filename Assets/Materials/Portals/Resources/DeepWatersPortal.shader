@@ -9,11 +9,6 @@ Shader "Hidden/DeepWaters/Portal"
             float4 Vert(float3 p:POSITION):SV_POSITION
             {
                 float4 pos=TransformObjectToHClip(p);
-                #if UNITY_REVERSED_Z
-                    pos.z=min(pos.z,pos.w*UNITY_NEAR_CLIP_VALUE);
-                #else
-                    pos.z=max(pos.z,pos.w*UNITY_NEAR_CLIP_VALUE);
-                #endif
                 return pos;
             }
         ENDHLSL
@@ -21,7 +16,7 @@ Shader "Hidden/DeepWaters/Portal"
         {
             // Stop the observer's liquid path at the aperture even with a URP depth prepass.
             Tags { "LightMode"="DepthOnly" }
-            Cull Off ZWrite On ColorMask 0
+            ZClip Off Cull Off ZWrite On ColorMask 0
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment DepthFrag
@@ -30,7 +25,7 @@ Shader "Hidden/DeepWaters/Portal"
         }
         Pass
         {
-            Cull Off ZWrite On ZTest LEqual
+            ZClip Off Cull Off ZWrite On ZTest LEqual
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag

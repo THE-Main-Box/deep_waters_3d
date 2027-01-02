@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine.InputSystem;
 using UnityEngine;
 
 public class ItemSystemTests
@@ -16,6 +17,36 @@ public class ItemSystemTests
     public void Cleanup() => Object.DestroyImmediate(actor);
 
     [Test]
+    public void HeldCommandsBlockSprintOnlyUntilLastRelease()
+    {
+        var holder=actor.AddComponent<ItemHolderComponent>();
+        holder.EquipItem(actor.AddComponent<TestItem>());
+        Assert.False(holder.IsUsingItem);
+        holder.SecondaryPressed();
+        Assert.True(holder.IsUsingItem);
+        holder.PrimaryPressed();
+        holder.SecondaryReleased();
+        Assert.True(holder.IsUsingItem);
+        holder.PrimaryReleased();
+        Assert.False(holder.IsUsingItem);
+    }
+
+    [Test]
+    public void SprintComposesWithExistingModifiersOnlyOnHorizontalTarget()
+    {
+        var movement=actor.AddComponent<MovementComponent>();
+        movement.SpeedMultiplier=new Vector3(2,3,4);
+        movement.SetTargetVelocity(Vector3.one);
+        var normal=movement.EffectiveTargetVelocity;
+        Assert.Greater(normal.z,0);
+        movement.SetTargetVelocity(Vector3.one,1.5f);
+        Assert.AreEqual(Vector3.Scale(normal,new Vector3(1.5f,1,1.5f)),movement.EffectiveTargetVelocity);
+        movement.SetTargetVelocity(Vector3.one);
+        Assert.AreEqual(normal,movement.EffectiveTargetVelocity);
+        Assert.AreEqual(Vector3.zero,movement.Velocity);
+    }
+
+    [Test]
     public void SwitchingDoesNotLeakReleasesOrDuplicatePresses()
     {
         var holder = actor.AddComponent<ItemHolderComponent>();
@@ -28,8 +59,10 @@ public class ItemSystemTests
         Assert.False(holder.EquipItem(a));
         holder.PrimaryPressed();
         holder.PrimaryPressed();
+        Assert.True(holder.IsUsingItem);
         holder.SecondaryPressed();
         Assert.True(holder.EquipItem(b));
+        Assert.False(holder.IsUsingItem);
         holder.PrimaryReleased();
         holder.SecondaryReleased();
         Assert.AreEqual("equip primary secondary release1 release2 unequip ", a.Trace);
@@ -150,5 +183,79 @@ public class ItemSystemTests
         public string InteractionPrompt => "Open";
         public bool CanInteract(GameObject actor) => true;
         public void Interact(GameObject actor) => Actor = actor;
+    }
+}
+
+public class SprintPlayTests
+{
+    [UnityEngine.TestTools.UnityTest]
+    public System.Collections.IEnumerator ShiftResumesAfterEachItemCommand()
+    {
+        yield return new UnityEngine.TestTools.EnterPlayMode();
+        var actor=new GameObject("Sprint test");
+        // A batch-mode editor has no focused Game View. Isolate test input settings.
+        var original=InputSystem.settings;
+        // InputManager destroys transient settings when replacing them.
+        var settings=original.hideFlags==HideFlags.HideAndDontSave?original:Object.Instantiate(original);
+        var update=settings.updateMode;
+        var focus=settings.backgroundBehavior;
+        var editor=settings.editorInputBehaviorInPlayMode;
+        settings.updateMode=InputSettings.UpdateMode.ProcessEventsManually;
+        settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings=settings;
+        var keyboard=InputSystem.AddDevice<Keyboard>();
+        InputSystem.EnableDevice(keyboard);
+        try
+        {
+            var holder=actor.AddComponent<ItemHolderComponent>();
+            var player=actor.AddComponent<PlayerMovement>();
+            var movement=actor.GetComponent<MovementComponent>();
+            var item=actor.AddComponent<ItemSystemTests.TestItem>();
+            var reader=actor.GetComponent<PlayerInputReader>();
+            // EditMode's test coroutine may advance between two player frames.
+            void Check(bool expected)
+            {
+                player.SendMessage("Update");
+                Assert.AreEqual(expected,player.IsSprinting,$"key={keyboard.wKey.isPressed}, active={reader.Actions.FindAction("Move").enabled}, Move={reader.Move}, Shift={reader.SprintHeld}, CanMove={movement.CanMove}, Using={holder.IsUsingItem}");
+            }
+            void Press(params Key[] keys)
+            {
+                InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState(keys));
+                InputSystem.Update();
+            }
+            Press(Key.W,Key.LeftShift);
+            Check(true);
+            Assert.AreEqual(movement.MaxSpeed*1.5f,movement.EffectiveTargetVelocity.z,.001f);
+            holder.EquipItem(item);
+            Check(true);
+            holder.PrimaryPressed();
+            Check(false);
+            holder.PrimaryReleased();
+            Check(true);
+            holder.SecondaryPressed();
+            Check(false);
+            holder.SecondaryReleased();
+            Check(true);
+            Press(Key.W);
+            Check(false);
+        }
+        finally
+        {
+            Object.Destroy(actor);
+            InputSystem.RemoveDevice(keyboard);
+            if(settings==original)
+            {
+                settings.updateMode=update;
+                settings.backgroundBehavior=focus;
+                settings.editorInputBehaviorInPlayMode=editor;
+            }
+            else
+            {
+                InputSystem.settings=original;
+                if(settings) Object.Destroy(settings);
+            }
+        }
+        yield return new UnityEngine.TestTools.ExitPlayMode();
     }
 }

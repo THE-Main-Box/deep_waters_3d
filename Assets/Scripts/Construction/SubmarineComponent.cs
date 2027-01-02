@@ -16,6 +16,7 @@ public sealed class SubmarineComponent : MonoBehaviour
     void OnEnable()
     {
         Structure.NodeBuilt+=Configure;
+        Structure.FixedPropsChanged+=UpdateMass;
         if(Nodes!=null)
             foreach(var node in Nodes)
             {
@@ -24,7 +25,40 @@ public sealed class SubmarineComponent : MonoBehaviour
             }
     }
 
-    void OnDisable()=>Structure.NodeBuilt-=Configure;
+    void OnDisable()
+    {
+        Structure.NodeBuilt-=Configure;
+        Structure.FixedPropsChanged-=UpdateMass;
+    }
+    void UpdateMass(Node node)=>Configure(node,Side.Exterior,Structure.ExteriorNode(node));
+
+    /// <summary>Dry mass (kg), local first moment (kg m), sealed volume before wells (m³).</summary>
+    public static void Measure(InternalExternalStructureBlueprint data,Node node,out float mass,out Vector3 moment,out float volume)
+    {
+        mass=volume=0;
+        moment=Vector3.zero;
+        foreach(var part in node.Parts)
+        {
+            var type=data.models.Part(part.type);
+            if(type.contributesToVolume && float.IsFinite(type.volume)) volume+=Mathf.Max(0,type.volume);
+            if(!type.contributesToMass || !float.IsFinite(type.mass) || type.mass<=0 || part.cells.Count==0) continue;
+            Vector3 center=Vector3.zero;
+            foreach(var cell in part.cells) center+=(Vector3)cell;
+            center=Vector3.Scale(center/part.cells.Count,data.cellSize);
+            center+=Quaternion.Euler(0,part.turns*90,0)*type.centerOfMass;
+            moment+=center*type.mass;
+            mass+=type.mass;
+        }
+
+        foreach(var prop in node.Props)
+            foreach(var device in prop.devices)
+                if(device!=null && device.mass>0 && float.IsFinite(device.mass))
+                {
+                    mass+=device.mass;
+                    moment+=prop.position*device.mass;
+                }
+
+    }
 
     void Configure(Node node,Side side,Transform root)
     {
@@ -40,21 +74,7 @@ public sealed class SubmarineComponent : MonoBehaviour
         }
 
         var data=Structure.Instance;
-        float mass=0,volume=0;
-        Vector3 moment=Vector3.zero;
-        foreach(var part in node.Parts)
-        {
-            var type=data.models.Part(part.type);
-            if(type.contributesToVolume && float.IsFinite(type.volume)) volume+=Mathf.Max(0,type.volume);
-            if(!type.contributesToMass || !float.IsFinite(type.mass) || type.mass<=0 || part.cells.Count==0) continue;
-            Vector3 center=Vector3.zero;
-            foreach(var cell in part.cells) center+=(Vector3)cell;
-            center=Vector3.Scale(center/part.cells.Count,data.cellSize);
-            center+=Quaternion.Euler(0,part.turns*90,0)*type.centerOfMass;
-            moment+=center*type.mass;
-            mass+=type.mass;
-        }
-
+        Measure(data,node,out float mass,out Vector3 moment,out float volume);
         root.TryGetComponent<Rigidbody>(out var body);
         root.TryGetComponent<LiquidInteractionComponent>(out var liquid);
         if(!root.TryGetComponent<StructuralHull>(out var hull)) hull=root.gameObject.AddComponent<StructuralHull>();
@@ -71,7 +91,7 @@ public sealed class SubmarineComponent : MonoBehaviour
         liquid.enabled=true;
         liquid.SetSelfMass(true);
         hull.Initialize(Structure.InteriorNode(node),mass,moment,liquid);
-        if(node.pool is {enabled:true} pool) volume=Mathf.Max(0,volume-pool.floodedVolume);
+        foreach(var pool in node.pools) if(pool.enabled && pool.Problem(data,node)==null) volume=Mathf.Max(0,volume-pool.floodedVolume);
         liquid.SetVolume(volume);
 
         liquid.SetDisplacementSource(Structure.Displacement(node));

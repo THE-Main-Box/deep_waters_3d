@@ -49,6 +49,7 @@ public sealed class ModelSet : ScriptableObject
     {
         [Tooltip("One physical instance. Choose a single side for loose cargo.")]
         public bool physical;
+        [SerializeReference,HideInInspector] public List<DeviceSettings> functions=new();
         public bool grabbable=true;
         [Min(.01f)] public float mass=10;
         [Min(0)] public float volume=.012f;
@@ -60,7 +61,24 @@ public sealed class ModelSet : ScriptableObject
     public List<PartType> parts = new();
     public List<PropType> props = new();
     public PartType Part(string id) => Find(parts,id);
-    public PropType Prop(string id) => Find(props,id);
+    public PropType Prop(string id) => Find(props,id) ?? Find(Devices,id);
+    public static readonly List<PropType> Devices=new()
+    {
+        Mount(DeviceKind.Thruster,new(.6f,.6f,1)),
+        Mount(DeviceKind.Camera,new(.22f,.16f,.25f)),
+        Mount(DeviceKind.CameraMonitor,new(1.28f,.72f,.08f)),
+        Mount(DeviceKind.Sonar,new(.4f,.4f,.4f)),
+        Mount(DeviceKind.SonarMonitor,new(.85f,.85f,.08f)),
+        Mount(DeviceKind.CommandConsole,new(1.2f,.85f,.55f)),
+        Mount(DeviceKind.CommandInput,new(.08f,.08f,.04f)),
+        Mount(DeviceKind.Button,new(.14f,.14f,.08f)),
+        Mount(DeviceKind.BinaryLever,new(.15f,.25f,.08f)),
+        Mount(DeviceKind.AnalogLever,new(.15f,.25f,.08f)),
+        Mount(DeviceKind.Indicator,new(.32f,.09f,.06f)),
+        Mount(DeviceKind.Ballast,new(.8f,.5f,.8f)),
+        Mount(DeviceKind.Door,new(1,2,.1f))
+    };
+    static PropType Mount(DeviceKind k,Vector3 size)=>new(){id="device/"+k,displayName=k.ToString(),size=size};
 
     static T Find<T>(List<T> entries,string id) where T:Model
     {

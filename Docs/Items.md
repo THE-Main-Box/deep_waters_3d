@@ -110,3 +110,7 @@ A Action genérica **ItemModifier** já existe. Se estiver migrando uma cópia a
 PlayerInputReader expõe ItemModifierAction e ItemModifierHeld. PlayerItemController consulta o estado no pressionamento primário e chama ItemHolderComponent.PrimaryPressed(bool). O item lê Holder.PrimaryModified em OnPrimaryPressed. Soltar Shift depois do disparo não muda o ping. Outros itens podem consultar o mesmo estado e implementar IModifiedPrimary para informar ModifiedPrimaryDescription ao ItemHUD. O HUD usa os bindings reais. O fluxo secundário continua independente. Veja [Sonar](Sonar.md).
 
 Para alterar comandos em execução, use as Actions da instância do leitor. Desative a Action antes de PerformInteractiveRebinding, descarte a operação e restaure o estado da Action ao concluir ou cancelar. Use SaveBindingOverridesAsJson e LoadBindingOverridesFromJson em PlayerInputReader.Actions para exportar ou importar overrides. Não há menu nem gravação automática.
+
+## Sprint
+
+Segure Shift esquerdo com movimento horizontal. Em PlayerMovement, **Sprint Enabled** habilita a ação e **Sprint Speed Multiplier** vale 1,5 inicialmente. O alvo voluntário XZ recebe o fator depois dos modificadores de velocidade, inclusive ao nadar. A aceleração, a resistência e o eixo vertical continuam no integrador. ItemHolderComponent.IsUsingItem acompanha os comandos primário e secundário até a liberação ou troca de item. Com Shift mantido, a corrida volta após soltar o último comando. O modificador dos itens continua disponível no mesmo binding.

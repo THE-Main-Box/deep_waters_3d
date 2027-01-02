@@ -19,6 +19,102 @@ public class PassageTests
     }
     [TearDown] public void TearDown()=>Object.DestroyImmediate(root);
 
+    [TestCase(0f,.4f,true,true)]
+    [TestCase(.9f,.4f,true,false)]
+    [TestCase(1.05f,.4f,true,false)]
+    [TestCase(0f,2.2f,true,false)]
+    [TestCase(0f,.4f,false,false)]
+    public void FastCrossingChecksBodyAndRim(float x,float width,bool open,bool accepted)
+    {
+        var a=Make("A",default).AddComponent<PortalComponent>();
+        var b=Make("B",Vector3.right*15).AddComponent<PortalComponent>();
+        b.sourceSpace=root.transform;
+        var actor=Make("Box",new Vector3(x,0,2));
+        actor.AddComponent<Rigidbody>();
+        actor.AddComponent<BoxCollider>().size=new Vector3(width,.4f,.4f);
+        var entity=actor.AddComponent<SpatialEntity>();
+        void Call(Component c,string method)=>c.GetType().GetMethod(method,
+            System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(c,null);
+        try
+        {
+            Physics.SyncTransforms();
+            Call(a,"OnEnable");Call(b,"OnEnable");Call(entity,"OnEnable");
+            a.isOpen=open;
+            a.Connect(b);
+            actor.transform.localPosition=new Vector3(x,0,-2);
+            Physics.SyncTransforms();
+            Call(entity,"LateUpdate");
+            Assert.AreEqual(accepted,entity.space==root.transform);
+            if(!accepted) Assert.Greater(entity.Body.position.z,0);
+        }
+        finally {Call(entity,"OnDisable");Call(a,"OnDisable");Call(b,"OnDisable");}
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void PlayerCanRestOnRimSlideAndReverseWithoutLeavingBuffer(bool horizontal)
+    {
+        var a=Make("Entry",default).AddComponent<PortalComponent>();
+        var b=Make("Exit",Vector3.right*15).AddComponent<PortalComponent>();
+        a.transform.rotation=horizontal?Quaternion.Euler(-90,0,0):Quaternion.identity;
+        b.transform.rotation=a.transform.rotation*Quaternion.Euler(0,180,0);
+        b.sourceSpace=root.transform;
+        a.size=b.size=new Vector2(2,2.4f);
+        var actor=Make("Player",a.transform.forward*.08f);
+        var cc=actor.AddComponent<CharacterController>();
+        cc.height=1.8f;cc.radius=.35f;cc.skinWidth=.035f;
+        var eye=new GameObject("Eye",typeof(Camera)).transform;
+        eye.SetParent(actor.transform,false);
+        eye.localPosition=horizontal?Vector3.zero:Vector3.up*.7f;
+        var entity=actor.AddComponent<SpatialEntity>();
+        void Call(Component c,string name)=>c.GetType().GetMethod(name,
+            System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).Invoke(c,null);
+        void Step(Vector3 offset)
+        {
+            actor.transform.position+=offset;
+            Physics.SyncTransforms();
+            Call(entity,"LateUpdate");
+        }
+        try
+        {
+            Physics.SyncTransforms();
+            Call(a,"OnEnable");Call(b,"OnEnable");Call(entity,"OnEnable");
+            a.Connect(b);
+            Step(-a.transform.forward*.09f);
+            Assert.AreSame(b,entity.LastExit);
+            var t=b.transform;
+            Step(t.right*.7f);
+            float edge=t.InverseTransformPoint(cc.bounds.center).x;
+            Assert.AreEqual(1-cc.bounds.extents.x,edge,.001f);
+            // Stay in contact for several seconds of simulated frames. A small
+            // oscillation around the plane must not transfer or accumulate drift.
+            Step(-t.forward*.01f);
+            for(int i=0;i<360;i++)
+            {
+                Step(t.right*.003f+t.forward*(i%2==0?-.0005f:.0005f));
+                Assert.AreSame(b.sourceSpace,entity.space);
+                Assert.AreEqual(edge,t.InverseTransformPoint(cc.bounds.center).x,.001f);
+            }
+            Step(t.right*.01f+t.up*.04f+t.forward*.02f);
+            var at=t.InverseTransformPoint(cc.bounds.center);
+            Assert.AreEqual(.04f,at.y,.001f);
+            Assert.AreEqual(.02f,at.z,.001f);
+            Assert.AreSame(b,entity.LastExit);
+            Step(-t.forward*.03f);
+            Assert.AreSame(a,entity.LastExit,b.Failure);
+            Assert.IsNull(entity.space);
+            Assert.True(cc.enabled);
+            if(horizontal)
+            {
+                // Emerged with the soles inside the normal skin allowance.
+                actor.transform.position=a.transform.position+a.transform.forward*(cc.bounds.extents.y-.01f);
+                Step(a.transform.right*.8f);
+                Assert.Greater(a.transform.InverseTransformPoint(cc.bounds.center).x,.75f);
+            }
+        }
+        finally {Call(entity,"OnDisable");Call(a,"OnDisable");Call(b,"OnDisable");}
+    }
+
     [Test] public void GripUsesChildAndRestoresBody()
     {
         var hand=Make("Hand",default).AddComponent<PhysicsGrabComponent>();

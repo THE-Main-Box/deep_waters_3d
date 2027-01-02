@@ -1,0 +1,1471 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45e115eb60a308aba471840e32c0d9c, type: 3}
+  m_Name: Nereida
+  m_EditorClassIdentifier: Assembly-CSharp::InternalExternalStructureBlueprint
+  id: ac3fabbb669540998cbbffad1f2ed5a9
+  structureName: Nereida
+  models: {fileID: 11400000, guid: 676b23d83e5bf1a869f0b18c93e4291b, type: 2}
+  equipment:
+    asset: {fileID: 0}
+    key: 
+  wires: []
+  cellSize: {x: 5, y: 3.6, z: 5}
+  wallThickness: 0.1
+  nodes:
+  - id: 5f06627a2dd24bcab7b0606030322d04
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    access:
+    - id: 9fcce8b9732d41ce967798bb7b17aab6
+      linkedId: de75bde1fbaf4aecbd4486fa9c78b7be
+      side: 0
+      position: {x: 0, y: -1.8, z: -5}
+      rotation: {x: 0, y: 0.7071068, z: 0.7071068, w: 0}
+      dimensions: {x: 2.7, y: 2.7}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      openingId: 
+      traversal: 0
+      view: 0
+      transitionDepth: 0.025
+    - id: de75bde1fbaf4aecbd4486fa9c78b7be
+      linkedId: 9fcce8b9732d41ce967798bb7b17aab6
+      side: 1
+      position: {x: 0, y: -1.8, z: -5}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+      dimensions: {x: 2.7, y: 2.7}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      openingId: 
+      traversal: 0
+      view: 0
+      transitionDepth: 0.025
+    legacyPool:
+      label: Moonpool
+      enabled: 0
+      cell: {x: 0, y: 0, z: 0}
+      tiles: {x: 1, y: 1}
+      water: {fileID: 0}
+      opening: {x: 2.2, y: 2.2}
+      deck: 0
+      waterHeight: 0
+      rim: 0.12
+      floodedVolume: 5
+      innerId: 
+      outerId: 
+    pools:
+    - label: Moonpool
+      enabled: 1
+      cell: {x: 0, y: 0, z: -1}
+      tiles: {x: 1, y: 1}
+      water: {fileID: 11400000, guid: 1f9ff9a7fa0c00a0caa291af384c605d, type: 2}
+      opening: {x: 2.7, y: 2.7}
+      deck: 0.18
+      waterHeight: 0.1
+      rim: 0.12
+      floodedVolume: 5
+      innerId: 9fcce8b9732d41ce967798bb7b17aab6
+      outerId: de75bde1fbaf4aecbd4486fa9c78b7be
+    faces:
+    - id: 9fcce8b9732d41ce967798bb7b17aab6
+      first: {x: 0, y: 0}
+      last: {x: 0, y: 0}
+      cell: {x: 0, y: 0, z: -1}
+      normal: {x: 0, y: -1, z: 0}
+      side: 1
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.7, y: 2.7}
+      margin: 0.12
+    - id: 9fcce8b9732d41ce967798bb7b17aab6
+      first: {x: 0, y: 0}
+      last: {x: 0, y: 0}
+      cell: {x: 0, y: 0, z: -1}
+      normal: {x: 0, y: -1, z: 0}
+      side: 0
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 2.7, y: 2.7}
+      margin: 0.12
+    parts:
+    - type: room
+      inside:
+        asset: {fileID: 0}
+        key: 
+      outside:
+        asset: {fileID: 0}
+        key: 
+      anchor: {x: 0, y: 0, z: 0}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: 0}
+    - type: room
+      inside:
+        asset: {fileID: 0}
+        key: 
+      outside:
+        asset: {fileID: 0}
+        key: 
+      anchor: {x: 0, y: 0, z: 1}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: 1}
+    - type: room
+      inside:
+        asset: {fileID: 0}
+        key: 
+      outside:
+        asset: {fileID: 0}
+        key: 
+      anchor: {x: 0, y: 0, z: -1}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: -1}
+    props:
+    - id: 454eeccdf8e4481fa1a0902efe7000c7
+      type: lamp
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 0, y: 1.54, z: -5}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices: []
+    - id: 6980b0eb4919434c8542c5974419f8cc
+      type: lamp
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 0, y: 1.54, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices: []
+    - id: 9fb80ea2033d41298d643b9d0d7bbc0c
+      type: lamp
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 0, y: 1.54, z: 5}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices: []
+    - id: a11f97a51e444aa79a5a23f851695fc2
+      type: support
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 0, y: -1.19, z: 5.55}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1.04, y: 1.16, z: 0.52}
+      devices: []
+    - id: b5d0566b7e144d5cbd26bdfbb7580863
+      type: support
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 0, y: 0.76, z: 6.35}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 3.87, y: 1.39, z: 0.11}
+      devices: []
+    - id: 97aec57af3314e1a8e9089b6a3a0798f
+      type: device/CommandConsole
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 0, y: -0.23, z: 5.45}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000324
+    - id: 026ff84a299442a1bdd6957158ffdb7b
+      type: device/Camera
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: 0.12, z: 7.78}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000325
+    - id: df011c913c9c4aa196fd3e69a0bc05ad
+      type: device/Camera
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: 0.15, z: -7.78}
+      rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000326
+    - id: 560b108f935747fda1d301ee9ef5bd3e
+      type: device/Sonar
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: -1.5788987, z: 7.85}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776905458417775
+    - id: 97645d77200c4ca1a48754da5c5f1210
+      type: device/CameraMonitor
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: -0.77, y: 0.76, z: 6.22}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1.72, y: 1.72, z: 1}
+      devices:
+      - rid: 3597776894435000328
+    - id: dc8badc3b1874257b98d317d674313d9
+      type: device/SonarMonitor
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 1.13, y: 0.76, z: 6.22}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1.5, y: 1.5, z: 1}
+      devices:
+      - rid: 3597776894435000329
+    - id: 411cedc69636463084234c3b656cd7d2
+      type: support
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 0, y: -0.28, z: 5.58}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 2.26, y: 0.55, z: 0.25}
+      devices: []
+    - id: 67c0688fd15d4f5faaeced920395a008
+      type: device/Thruster
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -1.72, y: -0.45, z: -8}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000332
+    - id: ff1d69ecc48a44038fe227aaf803f3bf
+      type: device/Thruster
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -3, y: -0.45, z: 0}
+      rotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000333
+    - id: f6d29fa56b1f44fdbad2e19d0cad3af5
+      type: device/Thruster
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -1.96, y: -2.31, z: 0}
+      rotation: {x: -0.70710677, y: 0, z: 0, w: 0.70710677}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000334
+    - id: 27748ac19c684877ace190978a810c88
+      type: beam
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -1.56, y: 0.28, z: 7.78}
+      rotation: {x: 0.09555029, y: -0.07809789, z: 0.007519971, w: 0.9923277}
+      scale: {x: 1, y: 1, z: 1}
+      devices: []
+    - id: 66c23bd5d8924811a9718da8a1f52900
+      type: band
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -2.51, y: 0.62, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 0.075, y: 0.23, z: 14.8}
+      devices: []
+    - id: 9b0841bfbb494b4f818bd9e3589e7464
+      type: band
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: -2.39, y: -0.9, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 0.05, y: 0.1, z: 14.8}
+      devices: []
+    - id: 067c4cd99df04fd8bfd78e69d831791f
+      type: device/Thruster
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 1.72, y: -0.45, z: -8}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000335
+    - id: e5139b74288541568a91104d192e17c9
+      type: device/Thruster
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 3, y: -0.45, z: 0}
+      rotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000336
+    - id: d3dbd0fed6394a5cb1262fcd82747ae9
+      type: device/Thruster
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 1.96, y: -2.31, z: 0}
+      rotation: {x: -0.70710677, y: 0, z: 0, w: 0.70710677}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 3597776894435000337
+    - id: 02e3f2c562f04b9a9bf97663f1b240d3
+      type: beam
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 1.56, y: 0.28, z: 7.78}
+      rotation: {x: 0.09555029, y: 0.07809789, z: -0.007519971, w: 0.9923277}
+      scale: {x: 1, y: 1, z: 1}
+      devices: []
+    - id: fb0063e6446446f4a63a95325faf1972
+      type: band
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 2.51, y: 0.62, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 0.075, y: 0.23, z: 14.8}
+      devices: []
+    - id: 44092571a72a431cb343baf5582f2909
+      type: band
+      model:
+        asset: {fileID: 0}
+        key: 
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 2.39, y: -0.9, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 0.05, y: 0.1, z: 14.8}
+      devices: []
+    links: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 3597776894435000324
+      type: {class: ConsoleSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 451bb6f3a29b442fac8c7016f5d22a84
+        kind: 5
+        label: Nereida
+        active: 1
+        broken: 0
+        mass: 0
+        groups:
+        - id: 1caefe99d6734ce9b88f05869ed7bde0
+          label: "Avan\xE7ar"
+          actionName: Forward
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: ced4f655aaa847f8b3a6f2713b9ebd32
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 1
+          - target: 635b1725a04b44c9b1a115908d83d61f
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 1
+        - id: 85c61794b15d442f94e835032673592b
+          label: Recuar
+          actionName: Backward
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: ced4f655aaa847f8b3a6f2713b9ebd32
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -1
+          - target: 635b1725a04b44c9b1a115908d83d61f
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -1
+        - id: 7100a0af01c1475a941d0aab7fd75584
+          label: "Virar \xE0 esquerda"
+          actionName: YawLeft
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: ced4f655aaa847f8b3a6f2713b9ebd32
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -0.65
+          - target: 635b1725a04b44c9b1a115908d83d61f
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 0.65
+        - id: 3542984007794eca92e6706d5aed133d
+          label: "Virar \xE0 direita"
+          actionName: YawRight
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: ced4f655aaa847f8b3a6f2713b9ebd32
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 0.65
+          - target: 635b1725a04b44c9b1a115908d83d61f
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -0.65
+        - id: 100ebeb2f4c7443da2b23f11f0e320eb
+          label: Esquerda
+          actionName: Left
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: deb7e4575d1b4546ad5681e7b1050592
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -1
+          - target: 8d890939f45f4029923a58e8780512a7
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -1
+        - id: cad12510066843c3a09bad9aec951cbb
+          label: Direita
+          actionName: Right
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: deb7e4575d1b4546ad5681e7b1050592
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 1
+          - target: 8d890939f45f4029923a58e8780512a7
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 1
+        - id: e3d091d171d843c1a3a56ffa3d03c22e
+          label: Subir
+          actionName: Up
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: a3c8a7358faa4a85b1a08d2d85f5a8ac
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 1
+          - target: 39d9397d520e42deb93fea223380e1d7
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: 1
+        - id: da1edf608dc54aaba7ced1e890428d97
+          label: Descer
+          actionName: Down
+          legacyInput: 0
+          binding: 
+          trigger: 0
+          links:
+          - target: a3c8a7358faa4a85b1a08d2d85f5a8ac
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -1
+          - target: 39d9397d520e42deb93fea223380e1d7
+            source: 
+            command: 0
+            property: 4
+            operation: 0
+            low: 0
+            high: 1
+            power: -1
+        reach: 4
+        panelBinding: <Keyboard>/f
+        hideInstruments: 0
+    - rid: 3597776894435000325
+      type: {class: CaptureSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: eb9da19207324bee937827c073b78fc9
+        kind: 1
+        label: Proa
+        active: 1
+        broken: 0
+        mass: 0
+        fieldOfView: 78
+        lockX: 0
+        lockY: 0
+        lockZ: 1
+        minimum: {x: -80, y: -150, z: -45}
+        maximum: {x: 80, y: 150, z: 45}
+        initial: {x: 10, y: 0, z: 0}
+        degreesPerSecond: 60
+        near: 0.05
+        far: 500
+        resolution: {x: 768, y: 432}
+        refreshRate: 24
+        mask:
+          serializedVersion: 2
+          m_Bits: 4294967295
+    - rid: 3597776894435000326
+      type: {class: CaptureSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 06e10ee62b404c0cb1676a1425e58b08
+        kind: 1
+        label: Popa
+        active: 1
+        broken: 0
+        mass: 0
+        fieldOfView: 70
+        lockX: 1
+        lockY: 1
+        lockZ: 1
+        minimum: {x: -80, y: -150, z: -45}
+        maximum: {x: 80, y: 150, z: 45}
+        initial: {x: 0, y: 0, z: 0}
+        degreesPerSecond: 60
+        near: 0.05
+        far: 500
+        resolution: {x: 512, y: 288}
+        refreshRate: 15
+        mask:
+          serializedVersion: 2
+          m_Bits: 4294967295
+    - rid: 3597776894435000328
+      type: {class: MonitorSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: e84ec85381814a068ca4f0fa75bb63bf
+        kind: 2
+        label: "Vis\xE3o"
+        active: 1
+        broken: 0
+        mass: 0
+        source: eb9da19207324bee937827c073b78fc9
+    - rid: 3597776894435000329
+      type: {class: MonitorSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: c5d3a79646c74b46bf37e05cc301fa2f
+        kind: 4
+        label: Mapa
+        active: 1
+        broken: 0
+        mass: 0
+        source: 955d464d71d1402babf84c91b0159052
+    - rid: 3597776894435000332
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: ced4f655aaa847f8b3a6f2713b9ebd32
+        kind: 0
+        label: "Avan\xE7o -1"
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 720000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 1.35
+        decelerationRate: 2
+    - rid: 3597776894435000333
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: deb7e4575d1b4546ad5681e7b1050592
+        kind: 0
+        label: Lateral -1
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 440000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 1.35
+        decelerationRate: 2
+    - rid: 3597776894435000334
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: a3c8a7358faa4a85b1a08d2d85f5a8ac
+        kind: 0
+        label: Vertical -1
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 620000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 1.35
+        decelerationRate: 2
+    - rid: 3597776894435000335
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 635b1725a04b44c9b1a115908d83d61f
+        kind: 0
+        label: "Avan\xE7o 1"
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 720000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 1.35
+        decelerationRate: 2
+    - rid: 3597776894435000336
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 8d890939f45f4029923a58e8780512a7
+        kind: 0
+        label: Lateral 1
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 440000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 1.35
+        decelerationRate: 2
+    - rid: 3597776894435000337
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 39d9397d520e42deb93fea223380e1d7
+        kind: 0
+        label: Vertical 1
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 620000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 1.35
+        decelerationRate: 2
+    - rid: 3597776905458417775
+      type: {class: EchoSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 955d464d71d1402babf84c91b0159052
+        kind: 3
+        label: Sonar
+        active: 1
+        broken: 0
+        mass: 0
+        detection:
+          Range: 90
+          Resolution: 523
+          RaysPerFrame: 89
+          PingInterval: 1
+          AutoPing: 0
+          ClearMemoryOnPing: 1
+          DetectionMask:
+            serializedVersion: 2
+            m_Bits: 4294967295
+          StopOnHit: 0
+          RotateSamplesPerPing: 1
+          IgnoreSelf: 1
+          TerrainEcho: 1
+          WideTerrainEcho: 1
+          AdaptiveTerrainEcho: 1
+          TerrainEchoRadius: 8.49
+          TerrainEchoBudget: 1430
+          PingOrigin: {fileID: 0}
+          LocalOriginOffset: {x: 0, y: 0, z: 0}
+          DirectionalPing: 0
+          DirectionReference: {fileID: 0}
+          DirectionMode: 0
+          LocalEulerAngles: {x: 0, y: 0, z: 0}
+          WorldDirection: {x: 0, y: 0, z: 1}
+          TargetTransform: {fileID: 0}
+          LocalDirection: {x: 0, y: 0, z: 1}
+          EmissionAngle: 60
+          BlockingMask:
+            serializedVersion: 2
+            m_Bits: 4294967295
+          Reveal:
+            ShowPingVisual: 1
+            PropagationSpeed: 27.6
+            PingFadeInDuration: 0.49
+            PingFadeOutDuration: 0.53
+            PingIntensity: 1.55
+            WaveThickness: 2.51
+            PingPalette:
+              PingColor: {r: 0.8962264, g: 0.83997226, b: 0.19023676, a: 1}
+              PingOpacity: 0.65
+              WaveEdgeSoftness: 0.43
+              WaveFalloff: 1.3
+            UseDetectionPalette: 0
+            RevealPalette:
+              Terrain: {r: 0.15, g: 0.55, b: 1, a: 1}
+              StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+              MovableObject: {r: 0, g: 1, b: 0, a: 1}
+              Entity: {r: 1, g: 0, b: 0, a: 1}
+              Unknown: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+              Player: {r: 1, g: 1, b: 1, a: 1}
+            BlockRevealOnHit: 1
+            SurfaceTolerance: 0.12
+          CellSize: 0.25
+          MaxPoints: 10000
+          StaticPointLifetime: 30
+          DynamicPointLifetime: 2
+          RefreshExistingPoints: 1
+        classifier:
+          Rules:
+          - Tag: Player
+            Layers:
+              serializedVersion: 2
+              m_Bits: 0
+            Category: 4
+          - Tag: Water
+            Layers:
+              serializedVersion: 2
+              m_Bits: 16
+            Category: 2
+        display:
+          ColorPalette:
+            Terrain: {r: 0.15, g: 0.55, b: 1, a: 1}
+            StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+            MovableObject: {r: 0, g: 1, b: 0, a: 1}
+            Entity: {r: 1, g: 0, b: 0, a: 1}
+            Unknown: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+            Player: {r: 1, g: 1, b: 1, a: 1}
+          migrated: 1
+          Categories:
+            Terrain:
+              Color: {r: 0.15, g: 0.55, b: 1, a: 1}
+              Opacity: 1
+              Intensity: 1
+            StaticObject:
+              Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+              Opacity: 1
+              Intensity: 1
+            MovableObject:
+              Color: {r: 0, g: 1, b: 0, a: 1}
+              Opacity: 1
+              Intensity: 1
+            Entity:
+              Color: {r: 1, g: 0, b: 0, a: 1}
+              Opacity: 1
+              Intensity: 1
+            Unknown:
+              Color: {r: 0, g: 0, b: 0, a: 1}
+              Opacity: 0
+              Intensity: 1
+            Player:
+              Color: {r: 1, g: 1, b: 1, a: 1}
+              Opacity: 1
+              Intensity: 1
+          ShowPingRing: 1
+          RingColor: {r: 0, g: 1, b: 1, a: 1}
+          RingIntensity: 1
+          RingOpacity: 0.85
+          RingThickness: 2
+          ShowPingSphere: 1
+          SphereOpacity: 0.7
+          RingEdgeSoftness: 0.5
+          CompactView: 0
+          ExpandedView: 1
+          FitSpatialMap: 1
+          ShowRangeRings: 1
+          RangeRingInterval: 10
+          AltitudeContrast: 0.6
+          AltitudeSpan: 10
+          DistanceSizeFalloff: 0.45
+          ShowRelativeAltitude: 0
+          AltitudeTolerance: 0.5
+          AltitudeLabelPrecision: 0
+          AboveIndicator: "\u25B2"
+          BelowIndicator: "\u25BC"
+          SameAltitudeIndicator: "\u2014"
+          ShowAltitudeLabels: 1
+          ShowDistance: 0
+          DistanceDisplayMode: 0
+          ShowDistanceLabels: 1
+          DistanceLabelPrecision: 0
+          MaxMarkers: 6
+          EnableAltitudeFilter: 0
+          MinimumRelativeAltitude: -10
+          MaximumRelativeAltitude: 10
+          FadeOutsideAltitudeRange: 0
+          OutsideAltitudeOpacity: 0.15
+          RenderMode: 0
+          PointSize: 4
+          VoxelSize: 0.25
+          PlayerSize: 8
+          Intensity: 1
+          Opacity: 1
+          PointFadeInDuration: 0
+          PointFadeOutDuration: 1
+          FadeOverTime: 1
+          FadeByHorizontalDistance: 1
+          FadeByAltitude: 1
+          MinimumSpatialOpacity: 0.25
+          FadeByDistance: 0
+          ShowGrid: 1
+        expanded: 0
+        resolution: 256

@@ -22,7 +22,7 @@ public class MovementLabWindow : EditorWindow
     private int revision = -1, length, capture;
     private string message;
 
-    [MenuItem("Tools/Deepwaters/Movement Lab")]
+    [MenuItem("Tools/Deep Waters/Movement Lab")]
     private static void Open() => GetWindow<MovementLabWindow>("Movement Lab");
 
     private static MovementComponent Find(GameObject go) => go ?

@@ -1,0 +1,21 @@
+# Continuação · configuração e jogador
+
+1. Concluída para funções e prefabs suportados — ConstructionComponents, ConstructionDevices, FunctionForm, InternalExternalStructureBlueprint, StructureComponent, ConstructionCore, Builder/BlueprintFile e EquipmentAuthoringTests. Guia em Construction.md. Unity isolada con11, 48 de 48 passaram. Inclui variante com Light filha, JSON, instanciação, dois sonares e ping, câmera, porta, tanque, indicador e alavanca. Pendente teste manual dos Inspectors customizados.
+2. Concluída — PlayerLiquidInteraction, PlayerMovement, MovementComponent, LiquidInteractionComponent e Docs/Sandbox.md. Unity con15, 46 de 46 passaram, incluindo WorldSandboxTests com cabine seca, divisa, entrada 3D, troca de CanSwim e saída. Pendente troca de perfis de líquido distintos.
+3. Concluída — SwimBodyOrientation e BodyOrientationTests, Docs/Sandbox.md. Unity con16, 28 de 28 passaram. Pendente inspeção com o modelo artístico escolhido.
+4. Concluída no escopo inicial — PlayerCameraEffects e Docs/Sandbox.md. Unity coop1 passou 31 de 31, incluindo comparação de pixels em 128×96 e 197×96, combinação e desligamento. Pendente avaliação manual com HUD e portais e medição em hardware alvo.
+
+## Revisão cooperativa
+
+- Diagnóstico e regras em Architecture.md e AGENTS.md. Corrigido acoplamento circular WorldManager ↔ SandboxSession, ativação do jogador antes de atribuir o espaço, input duplicado e falta de chave da instância estrutural.
+- Sandbox.unity compõe WorldRun, WorldManager, StructureSpawnPoint, PlayerSpawnPoint e RuntimeBuilder. PlayerFactory e PlayerIdentity funcionam sem Sandbox. PlayerMovement.SubmitMovement recebe comando externo por frame.
+- Unity coop2 revelou o perfil Lagoon inválido para Terrain. Adapt Grid Sizes ajusta apenas a cópia em memória. Coop3 passou 63 de 63 com 16 chunks e 849 props. Rodada final coop4, 177 de 177 passaram em cópia isolada da Unity 6000.5.10f1 sem o pacote AI Assistant, incluindo CooperativeFoundationTests (dois atores, interação, HUD, equipamentos, duas estruturas), builder, navegação, líquidos, efeitos, sonar e passagens. Conferidos cinco vínculos de scripts da cena e links locais. Sem build de distribuição.
+- Pendências de alto impacto antes de rede — autoridade, controles mantidos, pausa global, escopo dos registros de espaço e observador de monitor. O editor completo para todos os componentes de blueprint continua pendente, especialmente Inspectors customizados e referências entre prefabs.
+- Próxima ação — testar em cópia da cena dois Player Spawn Point (Local e External), dois Structure Spawn Point com cabines separadas e transferência de ambos. Antes de usar o Lagoon original no World Editor, corrigir as duas resoluções numa cópia. Verificar variantes e referências compostas no Construction Editor. Não há networking.
+
+## Configuração modular de props
+
+- Diagnóstico — o ModelSet guardava geometria sem os padrões de funções. A edição nativa exigia prefab pronto. Faltava resolver referências do sonar dentro de cada modelo.
+- Implementado — PropConfiguration, ModelSet e Node.AddProp copiam padrões e remapeiam identidades. ConstructionActions, PropCatalogAuthoring, ConstructionComponents e PrefabWorkspace oferecem catálogo e variantes por instalação. ConstructionDevices, EchoSettings, ConstructionCore e StructureSonarComponent tratam os caminhos dos filhos. Guia em Construction.md e fluxo em Architecture.md.
+- Verificação em cópia isolada da Unity 6000.5.10f1 sem AI Assistant. Coop7 passou 53/53. Coop8 passou 77/78, incluindo a abertura do painel. SendMessage gerou uma asserção de Edit Mode no teste ampliado. O teste agora invoca apenas Update do SonarComponent. Rodada final coop9 passou 78/78, incluindo persistência após descarregar e recarregar assets, cópia de eventos, dois sonares, botão via Wiring e isolamento entre estruturas. Conferidos links locais e metadados dos scripts novos.
+- Próxima ação manual — seguir o tutorial com Nereida em cópia, fechar a Unity, reabrir, testar os dois sonares em Play Mode e revisar Inspectors de terceiros. O Builder preserva variantes do modelo, sem editor nativo em runtime. Caminhos dependem dos nomes dos filhos e os objetos de prefabs distintos se comunicam via registro e Wiring.

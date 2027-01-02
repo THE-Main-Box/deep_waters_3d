@@ -3,7 +3,7 @@ using UnityEditor;
 
 public static class PrefabCreator
 {
-    [MenuItem("Tools/Create Prefab From Selection")]
+    [MenuItem("Tools/Deep Waters/Create Prefab From Selection")]
     public static void CreatePrefabFromSelection()
     {
         GameObject obj = Selection.activeGameObject;

@@ -20,6 +20,7 @@ public sealed class LiquidCamera : MonoBehaviour
     // Nonzero only on the destination camera. Start transmission at the aperture.
     internal Vector4 EntryPlane;
     internal Transform PortalSpace;
+    internal bool ExteriorFeed;
     private const int Limit=16;
     private readonly LiquidSurface[] surfaces=new LiquidSurface[Limit];
     private readonly LiquidSurfaceRenderer surfaceRenderer=new(Limit);
@@ -113,7 +114,7 @@ public sealed class LiquidCamera : MonoBehaviour
             var source=active[i];
             if (!source.Owner || (view.cullingMask & (1<<source.gameObject.layer))==0) continue;
             if(space ? !source.transform.IsChildOf(space) :
-                (observer || EntryPlane!=Vector4.zero) && source.TryGetComponent<MoonpoolComponent>(out _)) continue;
+                (ExteriorFeed || observer || EntryPlane!=Vector4.zero) && source.TryGetComponent<MoonpoolComponent>(out _)) continue;
             var v=source.Visuals;
             if (!v) continue;
             float reference=source.ReferenceY();
@@ -165,6 +166,21 @@ public sealed class LiquidCamera : MonoBehaviour
                     : Rgb(v.underwaterFogColor,v.enableUnderwaterFog?v.underwaterFogDensity:0);
                 tint[count]=local ? Rgb(region.waterTint,Mathf.Min(1,region.waterTintIntensity))
                     : Rgb(v.waterTint,v.enableWaterTint?Mathf.Min(1,v.waterTintIntensity):0);
+                if(!local && region.opticalNeighbors!=null && column)
+                {
+                    float sum=1;
+                    foreach(var adjacent in region.opticalNeighbors)
+                    {
+                        var other=adjacent.visual;
+                        float weight=Mathf.SmoothStep(1,0,Mathf.Sqrt(adjacent.bounds.SqrDistance(eye))/adjacent.width);
+                        if(weight<=0 || !other) continue;
+                        fog[count]+=Rgb(other.underwaterFogColor,other.enableUnderwaterFog?other.underwaterFogDensity:0)*weight;
+                        tint[count]+=Rgb(other.waterTint,other.enableWaterTint?other.waterTintIntensity:0)*weight;
+                        sum+=weight;
+                    }
+                    fog[count]/=sum;
+                    tint[count]/=sum;
+                }
                 meshes[count]=null;
                 if (face) PrepareFace(source,v,new Vector3(b.center.x,y,b.center.z),rotation,size);
                 count++;
@@ -196,7 +212,9 @@ public sealed class LiquidCamera : MonoBehaviour
             Liquid.NonNegative(v.specularIntensity),refraction,0));
         var dir=v.waveDirection;
         dir=float.IsFinite(dir.sqrMagnitude) && dir.sqrMagnitude>1e-8f ? dir.normalized : Vector2.right;
-        block.SetVector("_WaveDir",new Vector4(dir.x,dir.y,0,0));
+        // Vertex displacement needs several mesh samples per cycle. Shorter waves remain in shading.
+        float spacing=Mathf.Max(size.x,size.z)/Mathf.Clamp(source.resolution,1,254);
+        block.SetVector("_WaveDir",new Vector4(dir.x,dir.y,spacing,0));
         block.SetVector("_Waves",new Vector4(!surfaces[count] && v.enableVisualWaves?Liquid.NonNegative(v.waveAmplitude):0,
             Liquid.NonNegative(v.waveFrequency),Liquid.NonNegative(v.waveSpeed),Liquid.NonNegative(v.normalStrength)));
     }

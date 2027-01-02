@@ -123,7 +123,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.5
+  near clip plane: 0.035
   far clip plane: 500
   field of view: 75
   orthographic: 0

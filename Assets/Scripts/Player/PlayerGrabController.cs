@@ -29,6 +29,7 @@ public sealed class PlayerGrabController : MonoBehaviour
     }
     void Update()
     {
+        if(input.AtConsole) return;
         bool primaryAvailable=primaryWhenEmpty && (!holder || !holder.HasItem);
         if(activeGrab!=null && (!activeGrab.IsPressed() || input.PointerCaptured ||
             (activeGrab==input.PrimaryAction && !primaryAvailable)))
@@ -64,6 +65,7 @@ public sealed class PlayerGrabController : MonoBehaviour
     }
     void OnGUI()
     {
+        if(input.AtConsole) return;
         if(Event.current.type!=EventType.Repaint || input.PointerCaptured) return;
         if(showReticle)
         {

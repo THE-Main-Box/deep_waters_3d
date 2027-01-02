@@ -34,7 +34,7 @@ public sealed class InteractionHUD : MonoBehaviour
 
     private void LateUpdate()
     {
-        var current = interaction.InteractionPrompt;
+        var current = input.AtConsole ? null : interaction.InteractionPrompt;
         if (!dirty && current == prompt) return;
         dirty = false;
         prompt = current;

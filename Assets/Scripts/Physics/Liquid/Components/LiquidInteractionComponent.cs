@@ -14,6 +14,7 @@ public sealed class LiquidInteractionComponent : MonoBehaviour, ILiquidInteracta
     [SerializeField, Min(0), Tooltip("Volume deslocado em m³ quando completamente submerso.")] private float volume=0.08f;
     [SerializeField, Tooltip("Centro de massa local em metros, sem escala.")] private Vector3 centerOfMass;
     [Header("Forças")]
+    [Min(0),Tooltip("Liquid linear drag multiplier. Zero disables flow resistance.")] public float waterDrag=1;
     [Tooltip("Ajuste aditivo do empuxo em N.")] public float floatEffectValueModifier;
     [Min(0), Tooltip("Amortecimento angular adicional em 1/s.")] public float underwaterAngularDamping=2;
     [Tooltip("Limites, extremos, centros e forças.")] public bool showGizmos;
@@ -447,7 +448,7 @@ public sealed class LiquidInteractionComponent : MonoBehaviour, ILiquidInteracta
                 BuoyancyForce=-gravity.normalized*(float)Math.Max(0,magnitude);
                 ApplyForceAtPoint(BuoyancyForce,FloatApplicationPoint);
             }
-            double k=dragWeight/total;
+            double k=dragWeight/total*Liquid.NonNegative(waterDrag);
             Resistance=(weightedFlow-Velocity)*(float)(EffectiveMass*k/(1+k*dt));
             ApplyForceAtPoint(Resistance,CenterOfMass);
             if (body && !body.isKinematic)

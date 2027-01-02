@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1abfcf3bb584087975a7b3fb30b4189, type: 3}
+  m_Name: Coral Sand
+  m_EditorClassIdentifier: Assembly-CSharp::SurfaceDefinition
+  id: 3bf605de7c09459982d7a56caee3b5f4
+  displayName: Coral Sand
+  tags: []
+  layer: {fileID: 8574412962073106934, guid: bae649c499feeddc9acb30ffb3a7e906, type: 2}
+  meshMaterial: {fileID: 2100000, guid: d6a716dab64d068318acf50382d8df65, type: 2}
+  metres: {x: 4, y: 4}
+  mapColor: {r: 1, g: 1, b: 1, a: 1}

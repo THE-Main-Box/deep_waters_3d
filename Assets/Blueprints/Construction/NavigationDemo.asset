@@ -1,0 +1,1185 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f45e115eb60a308aba471840e32c0d9c, type: 3}
+  m_Name: NavigationDemo
+  m_EditorClassIdentifier: Assembly-CSharp::InternalExternalStructureBlueprint
+  id: b54fc89f5ec940628ffdb1d045e53340
+  structureName: NavigationDemo
+  models: {fileID: 11400000, guid: f81b68a173e6a6bde809b08a7026dfa7, type: 2}
+  wires:
+  - id: 87659ba4129c4dbda302e0c443616b7d
+    source: 930bfc4a192e4881b06c0f03661d431d
+    target: 4f271a5c14f44a9cbd2481458ffafa61
+    output: 2
+    input: 6
+    enabled: 1
+    invert: 0
+    remap: 0
+    limit: 0
+    threshold: 0
+    operation: 1
+    combine: 0
+    multiplier: 1
+    offset: 0
+    deadZone: 0
+    cutoff: 0.5
+    from: {x: -1, y: 1}
+    to: {x: -1, y: 1}
+    bounds: {x: -1, y: 1}
+  - id: 02935dedd71e46aba68a6395da2a9080
+    source: 7599e5af4033474a993c85a98bd648ab
+    target: ed570de7870647cb87a1d6c8aa6437dc
+    output: 2
+    input: 6
+    enabled: 1
+    invert: 0
+    remap: 0
+    limit: 0
+    threshold: 0
+    operation: 1
+    combine: 0
+    multiplier: 1
+    offset: 0
+    deadZone: 0
+    cutoff: 0.5
+    from: {x: -1, y: 1}
+    to: {x: -1, y: 1}
+    bounds: {x: -1, y: 1}
+  cellSize: {x: 5, y: 4, z: 5}
+  wallThickness: 0.1
+  nodes:
+  - id: 7dd8a9e753814d27b629bc0071ef46f7
+    position: {x: 0, y: 0, z: 0}
+    rotation: {x: 0, y: 0, z: 0, w: 1}
+    access:
+    - id: a61b17742e4148d186050a854426072c
+      linkedId: fabbae2882fa4a479b09d851d7a6ee1c
+      side: 0
+      position: {x: -5, y: -2, z: 10}
+      rotation: {x: 0, y: 0.7071068, z: 0.7071068, w: 0}
+      dimensions: {x: 4.74, y: 4.09}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      openingId: 
+      traversal: 0
+      view: 0
+      transitionDepth: 0.025
+    - id: fabbae2882fa4a479b09d851d7a6ee1c
+      linkedId: a61b17742e4148d186050a854426072c
+      side: 1
+      position: {x: -5, y: -2, z: 10}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+      dimensions: {x: 4.74, y: 4.09}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      openingId: 
+      traversal: 0
+      view: 0
+      transitionDepth: 0.025
+    - id: 5e1d7e312ed54e9abc551b3169d11047
+      linkedId: d20b7d5dc8484875a76cafa45a4ccda6
+      side: 0
+      position: {x: 5, y: -2, z: 10}
+      rotation: {x: 0, y: 0.7071068, z: 0.7071068, w: 0}
+      dimensions: {x: 4.74, y: 4.09}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      openingId: 
+      traversal: 0
+      view: 0
+      transitionDepth: 0.025
+    - id: d20b7d5dc8484875a76cafa45a4ccda6
+      linkedId: 5e1d7e312ed54e9abc551b3169d11047
+      side: 1
+      position: {x: 5, y: -2, z: 10}
+      rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+      dimensions: {x: 4.74, y: 4.09}
+      portal: 1
+      open: 1
+      bidirectional: 1
+      matchPosition: 1
+      openingId: 
+      traversal: 0
+      view: 0
+      transitionDepth: 0.025
+    legacyPool:
+      label: Moonpool
+      enabled: 0
+      cell: {x: 0, y: 0, z: 0}
+      tiles: {x: 1, y: 1}
+      water: {fileID: 0}
+      opening: {x: 2.2, y: 2.2}
+      deck: 0
+      waterHeight: 0
+      rim: 0.12
+      floodedVolume: 5
+      innerId: 
+      outerId: 
+    pools:
+    - label: Moonpool
+      enabled: 1
+      cell: {x: -1, y: 0, z: 2}
+      tiles: {x: 1, y: 1}
+      water: {fileID: 11400000, guid: 7ffd72e227213a0f68814c9b00261fb9, type: 2}
+      opening: {x: 4.74, y: 4.09}
+      deck: 0.18
+      waterHeight: 0
+      rim: 0.12
+      floodedVolume: 5
+      innerId: a61b17742e4148d186050a854426072c
+      outerId: fabbae2882fa4a479b09d851d7a6ee1c
+    - label: Moonpool
+      enabled: 1
+      cell: {x: 1, y: 0, z: 2}
+      tiles: {x: 1, y: 1}
+      water: {fileID: 11400000, guid: 7ffd72e227213a0f68814c9b00261fb9, type: 2}
+      opening: {x: 4.74, y: 4.09}
+      deck: 0.18
+      waterHeight: 0.18
+      rim: 0.12
+      floodedVolume: 5
+      innerId: 5e1d7e312ed54e9abc551b3169d11047
+      outerId: d20b7d5dc8484875a76cafa45a4ccda6
+    faces:
+    - id: a61b17742e4148d186050a854426072c
+      first: {x: 0, y: 0}
+      last: {x: 0, y: 0}
+      cell: {x: -1, y: 0, z: 2}
+      normal: {x: 0, y: -1, z: 0}
+      side: 1
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 4.74, y: 4.09}
+      margin: 0.12
+    - id: a61b17742e4148d186050a854426072c
+      first: {x: 0, y: 0}
+      last: {x: 0, y: 0}
+      cell: {x: -1, y: 0, z: 2}
+      normal: {x: 0, y: -1, z: 0}
+      side: 0
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 4.74, y: 4.09}
+      margin: 0.12
+    - id: 5e1d7e312ed54e9abc551b3169d11047
+      first: {x: 0, y: 0}
+      last: {x: 0, y: 0}
+      cell: {x: 1, y: 0, z: 2}
+      normal: {x: 0, y: -1, z: 0}
+      side: 1
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 4.74, y: 4.09}
+      margin: 0.12
+    - id: 5e1d7e312ed54e9abc551b3169d11047
+      first: {x: 0, y: 0}
+      last: {x: 0, y: 0}
+      cell: {x: 1, y: 0, z: 2}
+      normal: {x: 0, y: -1, z: 0}
+      side: 0
+      state: 1
+      partial: 1
+      offset: {x: 0, y: 0}
+      size: {x: 4.74, y: 4.09}
+      margin: 0.12
+    parts:
+    - type: room
+      anchor: {x: 0, y: 0, z: 0}
+      turns: 0
+      cells:
+      - {x: 0, y: 0, z: 0}
+    - type: room
+      anchor: {x: 1, y: 0, z: 0}
+      turns: 0
+      cells:
+      - {x: 1, y: 0, z: 0}
+    - type: room
+      anchor: {x: -1, y: 0, z: 0}
+      turns: 0
+      cells:
+      - {x: -1, y: 0, z: 0}
+    - type: room
+      anchor: {x: 1, y: 0, z: 1}
+      turns: 0
+      cells:
+      - {x: 1, y: 0, z: 1}
+    - type: room
+      anchor: {x: -1, y: 0, z: 1}
+      turns: 0
+      cells:
+      - {x: -1, y: 0, z: 1}
+    - type: room
+      anchor: {x: 1, y: 0, z: 2}
+      turns: 0
+      cells:
+      - {x: 1, y: 0, z: 2}
+    - type: room
+      anchor: {x: -1, y: 0, z: 2}
+      turns: 0
+      cells:
+      - {x: -1, y: 0, z: 2}
+    props:
+    - id: 486f1e51d1bc4b26acf5d266676e1b01
+      type: device/Thruster
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -1.8, y: -0.5, z: -3.01}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895296
+    - id: 69e06ada4df44349baee0c98d17aa38d
+      type: device/Thruster
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 1.8, y: -0.5, z: -3.01}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895297
+    - id: 88946056ebdb4570b62764d0549e2eab
+      type: device/Thruster
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -2.82, y: -0.5, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895298
+    - id: caefd461fcf94d2583c1ca36f783da82
+      type: device/Thruster
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: 2.32, z: 1.75}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895299
+    - id: 05d18c0e8c654a98bcc115692f7005b8
+      type: device/Thruster
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: 2.32, z: -1.75}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895300
+    - id: 63cdd13a9a80404a8d6fecdb2fe9bbeb
+      type: device/Thruster
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -1.75, y: 2.32, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895301
+    - id: 99df2838dcc7492a87091b70c503794d
+      type: device/Thruster
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 1.75, y: 2.32, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895302
+    - id: 1ba7521727b44133afca2d438108697e
+      type: device/Camera
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: 0, z: 2.7}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895303
+    - id: c3e78caae47f4aedba50413b953e08a6
+      type: device/Camera
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: 0, z: -2.7}
+      rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895304
+    - id: 0510b84cc7104a7f821df155337bb325
+      type: device/Sonar
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 0, y: 2.3, z: 0}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749242947895305
+    - id: 9b9851365c544380b6ca9a8883ac508e
+      type: device/CameraMonitor
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: -1.3792722, y: 0.059311986, z: 2.35}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 3.5, z: 1}
+      devices:
+      - rid: 623749242947895306
+    - id: ce46fbdca9e849e28f2b6ed05b43ebfe
+      type: device/CameraMonitor
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 1.22, y: 0.05931199, z: 2.35}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1, y: 3.5, z: 1}
+      devices:
+      - rid: 623749242947895307
+    - id: 81ed0d725b5540d9944010ee728738c2
+      type: device/SonarMonitor
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: -0.07, y: 0.05931199, z: 2.35}
+      rotation: {x: 0, y: 0, z: 0, w: 1}
+      scale: {x: 1.43, y: 3.5, z: 1}
+      devices:
+      - rid: 623749242947895308
+    - id: 8065b86e6fb84a36a6f0b33dadc3c957
+      type: device/Door
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: -4.9805326, y: -1.8407478, z: 9.902333}
+      rotation: {x: 0.70710677, y: 0, z: 0, w: 0.70710677}
+      scale: {x: 4.8, y: 2.2, z: 1}
+      devices:
+      - rid: 623749251078815934
+    - id: be37661cc1994318a2be1ba544656bbc
+      type: device/Button
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: 7.067282, y: -2.04, z: 7.4803777}
+      rotation: {x: 0, y: 0.7071068, z: 0.7071068, w: -0}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749251078815943
+    - id: 4d5873a7c0f043a38c47910907c5fe0c
+      type: device/Button
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 1
+      position: {x: -7.286748, y: -2.04, z: 7.554758}
+      rotation: {x: 0, y: 0.7071068, z: 0.7071068, w: -0}
+      scale: {x: 1, y: 1, z: 1}
+      devices:
+      - rid: 623749251078815944
+    - id: 30ffce2311df48ec9192f7973eef07f5
+      type: device/Door
+      mount:
+        parent: 
+        grid: {x: 0, y: 0, z: 0}
+        customGrid: 0
+        clampX: 0
+        clampY: 0
+        clampZ: 0
+        lockX: 0
+        lockY: 0
+        lockZ: 0
+        minimum: {x: -1, y: -1, z: -1}
+        maximum: {x: 1, y: 1, z: 1}
+        angleStep: 0
+        mountingPoint: {x: 0, y: 0, z: 0}
+        offset: 0
+        alignToSurface: 0
+        lockToSurface: 0
+        surfacePoint: {x: 0, y: 0, z: 0}
+        surfaceNormal: {x: 0, y: 0, z: 0}
+        support: 
+        floors: 1
+        walls: 1
+        ceilings: 1
+      side: 0
+      position: {x: 5.0191116, y: -1.8407478, z: 9.902333}
+      rotation: {x: 0.70710677, y: 0, z: 0, w: 0.70710677}
+      scale: {x: 4.8, y: 2.2, z: 1}
+      devices:
+      - rid: 623749265313235082
+    links: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 623749242947895296
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 3a030e0d2eb74ab7b9837b561db82974
+        kind: 0
+        label: Port
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 120000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 2
+        decelerationRate: 3
+    - rid: 623749242947895297
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 11cc62b1f102415e84b0a8e6dbeb0066
+        kind: 0
+        label: Starboard
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 120000
+        direction: {x: 0, y: 0, z: 1}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 2
+        decelerationRate: 3
+    - rid: 623749242947895298
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: edea7fed39014ac78d99ff31bbf05121
+        kind: 0
+        label: Lateral
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 120000
+        direction: {x: 1, y: 0, z: 0}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 2
+        decelerationRate: 3
+    - rid: 623749242947895299
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 5a5d945526594b7c88424658a6e272c4
+        kind: 0
+        label: Bow lift
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 120000
+        direction: {x: 0, y: 1, z: 0}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 2
+        decelerationRate: 3
+    - rid: 623749242947895300
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 7e734ccf9447424aa5e37d0bc50fa97c
+        kind: 0
+        label: Stern lift
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 120000
+        direction: {x: 0, y: 1, z: 0}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 2
+        decelerationRate: 3
+    - rid: 623749242947895301
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 8856f9bbfd654853b2c25880786f01ed
+        kind: 0
+        label: Port lift
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 120000
+        direction: {x: 0, y: 1, z: 0}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 2
+        decelerationRate: 3
+    - rid: 623749242947895302
+      type: {class: ThrustSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 31df21806d0147bf9aa3ded6d636572c
+        kind: 0
+        label: Starboard lift
+        active: 1
+        broken: 0
+        mass: 0
+        maxForce: 120000
+        direction: {x: 0, y: 1, z: 0}
+        applicationPoint: {x: 0, y: 0, z: 0}
+        minPower: -1
+        maxPower: 1
+        accelerationRate: 2
+        decelerationRate: 3
+    - rid: 623749242947895303
+      type: {class: CaptureSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 9f301e82f14c4ab18a7947064d3a083d
+        kind: 1
+        label: Bow
+        active: 1
+        broken: 0
+        mass: 0
+        fieldOfView: 70
+        lockX: 1
+        lockY: 1
+        lockZ: 1
+        minimum: {x: -80, y: -150, z: -45}
+        maximum: {x: 80, y: 150, z: 45}
+        initial: {x: 0, y: 0, z: 0}
+        degreesPerSecond: 60
+        near: 0.05
+        far: 500
+        resolution: {x: 512, y: 288}
+        refreshRate: 15
+        mask:
+          serializedVersion: 2
+          m_Bits: 4294967295
+    - rid: 623749242947895304
+      type: {class: CaptureSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: c7702b9d17f64376b8566c3fd86789cf
+        kind: 1
+        label: Stern
+        active: 1
+        broken: 0
+        mass: 0
+        fieldOfView: 70
+        lockX: 1
+        lockY: 1
+        lockZ: 1
+        minimum: {x: -80, y: -150, z: -45}
+        maximum: {x: 80, y: 150, z: 45}
+        initial: {x: 0, y: 0, z: 0}
+        degreesPerSecond: 60
+        near: 0.05
+        far: 500
+        resolution: {x: 512, y: 288}
+        refreshRate: 15
+        mask:
+          serializedVersion: 2
+          m_Bits: 4294967295
+    - rid: 623749242947895305
+      type: {class: EchoSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 78124dfc6074419da1e3d238cdeed822
+        kind: 3
+        label: Echo
+        active: 1
+        broken: 0
+        mass: 0
+        detection:
+          Range: 80
+          Resolution: 2048
+          RaysPerFrame: 64
+          PingInterval: 1
+          AutoPing: 0
+          ClearMemoryOnPing: 1
+          DetectionMask:
+            serializedVersion: 2
+            m_Bits: 4294967295
+          StopOnHit: 1
+          RotateSamplesPerPing: 1
+          IgnoreSelf: 1
+          TerrainEcho: 0
+          WideTerrainEcho: 1
+          AdaptiveTerrainEcho: 1
+          TerrainEchoRadius: 3
+          TerrainEchoBudget: 2048
+          PingOrigin: {fileID: 0}
+          LocalOriginOffset: {x: 0, y: 0, z: 0}
+          DirectionalPing: 0
+          DirectionReference: {fileID: 0}
+          DirectionMode: 0
+          LocalEulerAngles: {x: 0, y: 0, z: 0}
+          WorldDirection: {x: 0, y: 0, z: 1}
+          TargetTransform: {fileID: 0}
+          LocalDirection: {x: 0, y: 0, z: 1}
+          EmissionAngle: 60
+          BlockingMask:
+            serializedVersion: 2
+            m_Bits: 4294967295
+          Reveal:
+            ShowPingVisual: 1
+            PropagationSpeed: 24
+            PingFadeInDuration: 0.05
+            PingFadeOutDuration: 0.25
+            PingIntensity: 1.4
+            WaveThickness: 1.5
+            PingPalette:
+              PingColor: {r: 1, g: 1, b: 1, a: 1}
+              PingOpacity: 1
+              WaveEdgeSoftness: 0.08
+              WaveFalloff: 1
+            UseDetectionPalette: 1
+            RevealPalette:
+              Terrain: {r: 0.15, g: 0.55, b: 1, a: 1}
+              StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+              MovableObject: {r: 0, g: 1, b: 0, a: 1}
+              Entity: {r: 1, g: 0, b: 0, a: 1}
+              Unknown: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+              Player: {r: 1, g: 1, b: 1, a: 1}
+            BlockRevealOnHit: 1
+            SurfaceTolerance: 0.12
+          CellSize: 0.25
+          MaxPoints: 10000
+          StaticPointLifetime: 30
+          DynamicPointLifetime: 2
+          RefreshExistingPoints: 1
+        classifier:
+          Rules:
+          - Tag: Player
+            Layers:
+              serializedVersion: 2
+              m_Bits: 0
+            Category: 4
+        display:
+          ColorPalette:
+            Terrain: {r: 0.15, g: 0.55, b: 1, a: 1}
+            StaticObject: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+            MovableObject: {r: 0, g: 1, b: 0, a: 1}
+            Entity: {r: 1, g: 0, b: 0, a: 1}
+            Unknown: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+            Player: {r: 1, g: 1, b: 1, a: 1}
+          migrated: 1
+          Categories:
+            Terrain:
+              Color: {r: 0.15, g: 0.55, b: 1, a: 1}
+              Opacity: 1
+              Intensity: 1
+            StaticObject:
+              Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+              Opacity: 1
+              Intensity: 1
+            MovableObject:
+              Color: {r: 0, g: 1, b: 0, a: 1}
+              Opacity: 1
+              Intensity: 1
+            Entity:
+              Color: {r: 1, g: 0, b: 0, a: 1}
+              Opacity: 1
+              Intensity: 1
+            Unknown:
+              Color: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+              Opacity: 1
+              Intensity: 1
+            Player:
+              Color: {r: 1, g: 1, b: 1, a: 1}
+              Opacity: 1
+              Intensity: 1
+          ShowPingRing: 1
+          RingColor: {r: 0, g: 1, b: 1, a: 1}
+          RingIntensity: 1
+          RingOpacity: 0.85
+          RingThickness: 2
+          ShowPingSphere: 1
+          SphereOpacity: 0.7
+          RingEdgeSoftness: 0.5
+          CompactView: 0
+          ExpandedView: 1
+          FitSpatialMap: 1
+          ShowRangeRings: 0
+          RangeRingInterval: 10
+          AltitudeContrast: 0.6
+          AltitudeSpan: 10
+          DistanceSizeFalloff: 0.45
+          ShowRelativeAltitude: 0
+          AltitudeTolerance: 0.5
+          AltitudeLabelPrecision: 0
+          AboveIndicator: "\u25B2"
+          BelowIndicator: "\u25BC"
+          SameAltitudeIndicator: "\u2014"
+          ShowAltitudeLabels: 1
+          ShowDistance: 0
+          DistanceDisplayMode: 0
+          ShowDistanceLabels: 1
+          DistanceLabelPrecision: 0
+          MaxMarkers: 6
+          EnableAltitudeFilter: 0
+          MinimumRelativeAltitude: -10
+          MaximumRelativeAltitude: 10
+          FadeOutsideAltitudeRange: 0
+          OutsideAltitudeOpacity: 0.15
+          RenderMode: 0
+          PointSize: 4
+          VoxelSize: 0.25
+          PlayerSize: 8
+          Intensity: 1
+          Opacity: 1
+          PointFadeInDuration: 0
+          PointFadeOutDuration: 1
+          FadeOverTime: 1
+          FadeByHorizontalDistance: 0
+          FadeByAltitude: 0
+          MinimumSpatialOpacity: 0.25
+          FadeByDistance: 0
+          ShowGrid: 1
+        expanded: 0
+        resolution: 256
+    - rid: 623749242947895306
+      type: {class: MonitorSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: cc463e8ce58448d69258e7b7ef19dccc
+        kind: 2
+        label: Left screen
+        active: 1
+        broken: 0
+        mass: 0
+        source: 9f301e82f14c4ab18a7947064d3a083d
+    - rid: 623749242947895307
+      type: {class: MonitorSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: d0685276a99c443a8db22edf0ad7a8a3
+        kind: 2
+        label: Right screen
+        active: 1
+        broken: 0
+        mass: 0
+        source: c7702b9d17f64376b8566c3fd86789cf
+    - rid: 623749242947895308
+      type: {class: MonitorSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 207b4fa2db7843b9ab0d011bbbc54b31
+        kind: 4
+        label: Chart
+        active: 1
+        broken: 0
+        mass: 0
+        source: 78124dfc6074419da1e3d238cdeed822
+    - rid: 623749251078815934
+      type: {class: DoorSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 4f271a5c14f44a9cbd2481458ffafa61
+        kind: 6
+        label: Door
+        active: 1
+        broken: 0
+        mass: 0
+        locked: 0
+        open: 0
+        anchor: 
+    - rid: 623749251078815943
+      type: {class: PanelSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 7599e5af4033474a993c85a98bd648ab
+        kind: 7
+        label: Button
+        active: 1
+        broken: 0
+        mass: 0
+        mode: 0
+        minimum: 0
+        maximum: 1
+        initial: 0
+        neutral: 0
+        speed: 1
+        step: 0
+        deadZone: 0
+        cooldown: 0.15
+        spring: 0
+        axis: {x: 1, y: 0, z: 0}
+        angles: {x: -35, y: 35}
+        color: {r: 0, g: 1, b: 1, a: 1}
+    - rid: 623749251078815944
+      type: {class: PanelSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: 930bfc4a192e4881b06c0f03661d431d
+        kind: 7
+        label: Button
+        active: 1
+        broken: 0
+        mass: 0
+        mode: 0
+        minimum: 0
+        maximum: 1
+        initial: 0
+        neutral: 0
+        speed: 1
+        step: 0
+        deadZone: 0
+        cooldown: 0.15
+        spring: 0
+        axis: {x: 1, y: 0, z: 0}
+        angles: {x: -35, y: 35}
+        color: {r: 0, g: 1, b: 1, a: 1}
+    - rid: 623749265313235082
+      type: {class: DoorSettings, ns: , asm: Assembly-CSharp}
+      data:
+        id: ed570de7870647cb87a1d6c8aa6437dc
+        kind: 6
+        label: Door
+        active: 1
+        broken: 0
+        mass: 0
+        locked: 0
+        open: 0
+        anchor: 

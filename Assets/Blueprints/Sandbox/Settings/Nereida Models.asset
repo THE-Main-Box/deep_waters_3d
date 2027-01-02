@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6dd7183a531943614b99d191b1963965, type: 3}
+  m_Name: Nereida Models
+  m_EditorClassIdentifier: Assembly-CSharp::ModelSet
+  parts:
+  - id: room
+    displayName: Cabin
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 1c9b87b31a393bf36bcb04603b0f4429, type: 2}
+    footprint:
+    - {x: 0, y: 0, z: 0}
+    ports: 15
+    allowVertical: 1
+    openByDefault: 1
+    interiorPrefab: {fileID: 0}
+    interiorMaterial: {fileID: 2100000, guid: e17988ce54e277437a8b559043f84bec, type: 2}
+    mass: 88333.336
+    volume: 90
+    centerOfMass: {x: 0, y: -0.45, z: 0}
+    contributesToMass: 1
+    contributesToVolume: 1
+  props:
+  - id: device/Thruster
+    displayName: Thruster
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: be795936a0b84666c8e68cce670d654a, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.6, y: 0.6, z: 1}
+  - id: device/Camera
+    displayName: Camera
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.22, y: 0.16, z: 0.25}
+  - id: device/CameraMonitor
+    displayName: CameraMonitor
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1.28, y: 0.72, z: 0.08}
+  - id: device/Sonar
+    displayName: Sonar
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.4, y: 0.4, z: 0.4}
+  - id: device/SonarMonitor
+    displayName: SonarMonitor
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.85, y: 0.85, z: 0.08}
+  - id: device/CommandConsole
+    displayName: CommandConsole
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: be795936a0b84666c8e68cce670d654a, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1.2, y: 0.85, z: 0.55}
+  - id: device/CommandInput
+    displayName: CommandInput
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.08, y: 0.08, z: 0.04}
+  - id: device/Button
+    displayName: Button
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.14, y: 0.14, z: 0.08}
+  - id: device/BinaryLever
+    displayName: BinaryLever
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.15, y: 0.25, z: 0.08}
+  - id: device/AnalogLever
+    displayName: AnalogLever
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.15, y: 0.25, z: 0.08}
+  - id: device/Indicator
+    displayName: Indicator
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.32, y: 0.09, z: 0.06}
+  - id: device/Ballast
+    displayName: Ballast
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 0.8, y: 0.5, z: 0.8}
+  - id: device/Door
+    displayName: Door
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1, y: 2, z: 0.1}
+  - id: beam
+    displayName: Floodlight
+    prefab: {fileID: 6620991909605130383, guid: e5ee5527f76114f98bcdc3534fb19b35, type: 3}
+    material: {fileID: 0}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1, y: 1, z: 1}
+  - id: lamp
+    displayName: Cabin lamp
+    prefab: {fileID: 309292130593725706, guid: 2a9adc9b11ec52dad819a2120a50776e, type: 3}
+    material: {fileID: 0}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1, y: 1, z: 1}
+  - id: band
+    displayName: Safety band
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: be795936a0b84666c8e68cce670d654a, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1, y: 1, z: 1}
+  - id: support
+    displayName: Panel mount
+    prefab: {fileID: 0}
+    material: {fileID: 2100000, guid: 5491091d06bdda042b6a59079fc64dc6, type: 2}
+    physical: 0
+    grabbable: 1
+    mass: 10
+    volume: 0.012
+    primitive: 3
+    size: {x: 1, y: 1, z: 1}

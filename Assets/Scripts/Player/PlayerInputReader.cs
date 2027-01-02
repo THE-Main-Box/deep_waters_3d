@@ -10,7 +10,8 @@ public class PlayerInputReader : MonoBehaviour
     /// <summary>Movimento local, incluindo o comando vertical.</summary>
     public Vector3 Move => controls.Player.Move.ReadValue<Vector3>();
     /// <summary>Deslocamento de visão.</summary>
-    public Vector2 Look => PointerCaptured || RotatingGrip ? Vector2.zero : controls.Player.Look.ReadValue<Vector2>();
+    public bool Observing=>AtConsole && controls.Structure.Observe.IsPressed();
+    public Vector2 Look => AtConsole ? (Observing?controls.Structure.Look.ReadValue<Vector2>():Vector2.zero) : PointerCaptured || RotatingGrip ? Vector2.zero : controls.Player.Look.ReadValue<Vector2>();
 
     /// <summary>Suspende a leitura de visão enquanto o cursor opera a interface.</summary>
     public bool PointerCaptured { get; set; }
@@ -36,6 +37,7 @@ public class PlayerInputReader : MonoBehaviour
     /// <summary>Modificador genérico da ação de item.</summary>
     public InputAction ItemModifierAction => controls.Player.ItemModifier;
     /// <summary>Estado do modificador no momento da consulta.</summary>
+    public bool SprintHeld => controls.Player.Sprint.IsPressed();
     public bool ItemModifierHeld => ItemModifierAction.IsPressed();
     /// <summary>Comando primário atualmente pressionado.</summary>
     public bool PrimaryHeld => PrimaryAction.IsPressed();
@@ -75,7 +77,24 @@ public class PlayerInputReader : MonoBehaviour
         SecondaryAction.canceled += _ => SecondaryReleased?.Invoke();
     }
 
-    private void OnEnable() => controls.Player.Enable();
-    private void OnDisable() => controls.Player.Disable();
+    public bool IsLocal=>!TryGetComponent<PlayerIdentity>(out var identity) || identity.IsLocal;
+    private void OnEnable()
+    {
+        if(IsLocal) controls.Player.Enable();
+    }
+    public bool AtConsole {get;private set;}
+    /// <summary>Switch maps for this player only. Cancels held item commands.</summary>
+    public void ControlStructure(bool start)
+    {
+        if(!IsLocal) return;
+        AtConsole=start;
+        if(start) {controls.Player.Disable();controls.Structure.Enable();}
+        else {controls.Structure.Disable();if(isActiveAndEnabled) controls.Player.Enable();}
+    }
+    private void OnDisable()
+    {
+        AtConsole=false;
+        controls.Disable();
+    }
     private void OnDestroy() => controls.Dispose();
 }

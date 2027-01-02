@@ -91,7 +91,9 @@ public class MovementComponent : MonoBehaviour
     /// <summary>Parcela XZ atribuída ao controle, em m/s, após resistência e contatos.</summary>
     public Vector3 VoluntaryVelocity => voluntary;
     /// <summary>Alvo global em m/s com os multiplicadores de eixo.</summary>
-    public Vector3 EffectiveTargetVelocity => Vector3.Scale(TargetVelocity, SpeedMultiplier);
+    public Vector3 EffectiveTargetVelocity => Vector3.Scale(Vector3.Scale(TargetVelocity,SpeedMultiplier),
+        new Vector3(horizontalTargetScale,1f,horizontalTargetScale));
+    private float horizontalTargetScale=1f;
     /// <summary>Velocidade angular atual sem sinal, em graus/s.</summary>
     public float CurrentDirectionChangeSpeed { get; private set; }
     /// <summary>Ângulo restante da curva em graus.</summary>
@@ -214,10 +216,22 @@ public class MovementComponent : MonoBehaviour
         RestrictVoluntary(Velocity);
     }
 
+    float swimDrive,swimBrake;
+    internal void SetSwimTarget(Vector3 target,float horizontalScale,float drive,float brake)
+    {
+        SetTargetVelocity(target,horizontalScale);
+        TargetVelocity=target;
+        swimDrive=drive;
+        swimBrake=brake;
+    }
+
     /// <summary>Define um alvo persistente.</summary>
     /// <param name="velocity">Alvo em m/s.</param>
-    public void SetTargetVelocity(Vector3 velocity)
+    /// <param name="horizontalScale">Fator XZ deste comando, aplicado após o limite base.</param>
+    public void SetTargetVelocity(Vector3 velocity,float horizontalScale=1f)
     {
+        swimDrive=swimBrake=0;
+        horizontalTargetScale=float.IsFinite(horizontalScale)?Mathf.Max(0,horizontalScale):1f;
         TargetVelocity = Vector3.ClampMagnitude(velocity, maxSpeed);
         HasTargetVelocity = true;
         horizontalOnly = false;
@@ -227,10 +241,11 @@ public class MovementComponent : MonoBehaviour
     /// <summary>Controla apenas X e Z.</summary>
     /// <param name="velocity">Alvo em m/s.</param>
     /// <param name="control">Fator de aceleração e frenagem.</param>
-    public void SetHorizontalTargetVelocity(Vector3 velocity, float control = 1f)
+    /// <param name="horizontalScale">Fator XZ deste comando.</param>
+    public void SetHorizontalTargetVelocity(Vector3 velocity, float control = 1f,float horizontalScale=1f)
     {
         velocity.y = 0f;
-        SetTargetVelocity(velocity);
+        SetTargetVelocity(velocity,horizontalScale);
         horizontalOnly = true;
         controlScale = control;
     }
@@ -239,6 +254,8 @@ public class MovementComponent : MonoBehaviour
     public void ClearTargetVelocity()
     {
         EndTurn();
+        swimDrive=swimBrake=0;
+        horizontalTargetScale=1f;
         HasTargetVelocity = false;
         TargetVelocity = Vector3.zero;
     }
@@ -341,8 +358,8 @@ public class MovementComponent : MonoBehaviour
     private Vector3 GetLinearDelta(Vector3 velocity, Vector3 target, float deltaTime)
     {
         float controlTime = deltaTime * controlScale;
-        Vector3 driveLimit = AccelerationMultiplier * (maxAcceleration * controlTime);
-        Vector3 brakeLimit = Vector3.Scale(deceleration, DecelerationMultiplier) * controlTime;
+        Vector3 driveLimit = AccelerationMultiplier * ((swimDrive>0?swimDrive:maxAcceleration) * controlTime);
+        Vector3 brakeLimit = Vector3.Scale(swimBrake>0?Vector3.one*swimBrake:deceleration, DecelerationMultiplier) * controlTime;
 
         Vector3 drive = Vector3.zero;
         Vector3 brake = Vector3.zero;

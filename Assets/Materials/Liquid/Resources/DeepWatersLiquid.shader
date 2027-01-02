@@ -189,11 +189,20 @@ Shader "Hidden/DeepWaters/Liquid"
             #pragma fragment Frag
             struct Varyings { float4 pos:SV_POSITION; float3 world:TEXCOORD0; };
 
-            float2 Phase(float2 xz)
+            // Wind-relative bands, from long swells to ripples. World coordinates keep
+            // the phase continuous across adjacent patches and portal cameras.
+            static const float4 Along=float4(.089,.137,.246,.935);
+            static const float4 Across=float4(.011,-.079,.301,-.355);
+            static const float4 Weight=float4(.48,.29,.17,.06);
+            float4 Phase(float2 xz)
             {
                 float2 d=_WaveDir.xy;
-                return TWO_PI*_Waves.y*(float2(dot(xz,d),dot(xz,float2(-d.y,d.x))*1.67)
-                    -_Time.y*_Waves.z*float2(1,.78));
+                return TWO_PI*_Waves.y*(dot(xz,d)*Along+dot(xz,float2(-d.y,d.x))*Across
+                    -_Time.y*_Waves.z*float4(.146,.21,.343,.61));
+            }
+            float4 BandLimit(float4 cycles)
+            {
+                return 1-smoothstep(.2,.49,cycles);
             }
             Varyings Vert(float3 vertex:POSITION)
             {
@@ -202,7 +211,11 @@ Shader "Hidden/DeepWaters/Liquid"
                 #if defined(LIQUID_DYNAMIC)
                 o.world.y+=Elevation(_RegionIndex,vertex.xz*_Box[_RegionIndex].xz*2);
                 #endif
-                if (_Waves.x>0) o.world.y+=_Waves.x*dot(sin(Phase(o.world.xz)),float2(.68,.32));
+                if (_Waves.x>0)
+                {
+                    float4 cycles=_WaveDir.z*_Waves.y*sqrt(Along*Along+Across*Across);
+                    o.world.y+=_Waves.x*dot(sin(Phase(o.world.xz)),Weight*BandLimit(cycles));
+                }
                 o.pos=TransformWorldToHClip(o.world);
                 return o;
             }
@@ -241,7 +254,10 @@ Shader "Hidden/DeepWaters/Liquid"
                 if (_Waves.x>0)
                 {
                     float2 d=_WaveDir.xy;
-                    float2 slope=cos(Phase(world.xz))*float2(.68,.32*1.67)*(_Waves.x*TWO_PI*_Waves.y*_Waves.w);
+                    float4 phase=Phase(world.xz);
+                    float4 cycles=max(abs(ddx(phase)),abs(ddy(phase)))/TWO_PI;
+                    float4 gradient=cos(phase)*Weight*BandLimit(cycles);
+                    float2 slope=float2(dot(gradient,Along),dot(gradient,Across))*(_Waves.x*TWO_PI*_Waves.y*_Waves.w);
                     n.xz=-slope.x*d-slope.y*float2(-d.y,d.x);
                 }
                 n=normalize(n)*IS_FRONT_VFACE(front,1,-1);
@@ -279,6 +295,7 @@ Shader "Hidden/DeepWaters/Liquid"
         Pass
         {
             Name "Portal transmission"
+            ZClip Off
             ZTest Equal ZWrite Off Cull Off
             HLSLPROGRAM
             #pragma target 3.5
@@ -294,11 +311,6 @@ Shader "Hidden/DeepWaters/Liquid"
                 PortalPoint o;
                 o.world=TransformObjectToWorld(p);
                 o.pos=TransformObjectToHClip(p);
-                #if UNITY_REVERSED_Z
-                    o.pos.z=min(o.pos.z,o.pos.w*UNITY_NEAR_CLIP_VALUE);
-                #else
-                    o.pos.z=max(o.pos.z,o.pos.w*UNITY_NEAR_CLIP_VALUE);
-                #endif
                 return o;
             }
             half4 PortalFragment(PortalPoint input):SV_Target

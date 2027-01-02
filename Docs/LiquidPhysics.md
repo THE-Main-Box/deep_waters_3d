@@ -2,7 +2,7 @@
 
 ## Água dinâmica em um comando
 
-Fora do Play Mode, use **GameObject → Deep Waters → Água dinâmica**.
+Fora do Play Mode, use **Tools → Deep Waters → Água dinâmica**.
 
 - Para completar a água do jogo, selecione **Ocean** ou **OceanRegion** antes de executar. O comando mantém os volumes, o asset e os componentes configurados. Adiciona Liquid Renderer e Liquid Surface nas faces livres que ainda não têm simulação.
 - Sem um Liquid Component na seleção ou nos pais, o comando cria **Ocean** na origem com o asset Water, uma caixa de 26 × 6 × 26 m e nível em Y = 0. Mova o pai para posicionar a superfície. Ajuste **Box Collider → Size** da região para alterar as dimensões. Se mudar a profundidade, ajuste Center Y para menos metade da profundidade para manter o nível.

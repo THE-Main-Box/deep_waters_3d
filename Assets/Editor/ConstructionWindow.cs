@@ -28,7 +28,7 @@ public sealed partial class ConstructionWindow : EditorWindow
     internal View Exterior=>outside;
     static readonly Vector3Int[] dirs={Vector3Int.forward,Vector3Int.right,Vector3Int.back,Vector3Int.left,Vector3Int.up,Vector3Int.down};
 
-    [MenuItem("Tools/Construction")]
+    [MenuItem("Tools/Deep Waters/Construction")]
     static void Open()=>GetWindow<ConstructionWindow>("Construction");
 
     void OnEnable()
@@ -40,6 +40,8 @@ public sealed partial class ConstructionWindow : EditorWindow
 
     void OnDisable()
     {
+        CloseComponents();
+        ClearForms();
         SceneView.duringSceneGui-=Viewport;
         Undo.undoRedoEvent-=Restore;
         ClosePreview();
@@ -76,10 +78,13 @@ public sealed partial class ConstructionWindow : EditorWindow
 
     internal void Load(B source)
     {
+        pickDevice=null;candidate=null;bench=null;issues.Clear();
         ClosePreview();
         if(draft) DestroyImmediate(draft);
         asset=source;
         draft=asset?asset.Copy():null;
+        // Runtime copies are read-only in the Inspector. This temporary copy is the editing surface.
+        if(draft) draft.hideFlags &= ~HideFlags.NotEditable;
         active=floor=0;
         ShowPanel(Panel.Build);
         expanded.Clear();
@@ -121,6 +126,10 @@ public sealed partial class ConstructionWindow : EditorWindow
 
     void Restore(in UndoRedoInfo info)
     {
+        if(componentRoot && info.undoName!=PropEdit && info.undoName!="Edit construction") return;
+        CloseComponents();
+        ClearForms();
+        pickDevice=null;candidate=null;bench=null;issues.Clear();
         if(info.undoName=="Construction • Anchors") {Cancel();hasUnsavedChanges=true;return;}
         if(!draft || (info.undoName!=PropEdit && info.undoName!="Edit construction")) return;
         active=Mathf.Clamp(active,0,draft.Nodes.Count-1);
@@ -132,7 +141,7 @@ public sealed partial class ConstructionWindow : EditorWindow
 
     void Cancel()
     {
-        pendingPool=null;cut=null;anchor=null;partTool=propTool=selected=null;
+        pickingSurface=false;pendingPool=null;cut=null;anchor=null;partTool=propTool=selected=null;
         exteriorSelection=false;
         cell=null;
         Repaint();
@@ -195,9 +204,9 @@ public sealed partial class ConstructionWindow : EditorWindow
     }
 
     bool settings;
-    enum Panel { Build, Edit, Portals }
+    enum Panel { Build, Edit, Portals, Wiring }
     Panel panel;
-    static readonly string[] sections={"Build","Edit","Portals"};
+    static readonly string[] sections={"Build","Edit","Portals","Wiring"};
     void ShowPanel(Panel next)
     {
         panel=next;
@@ -207,12 +216,15 @@ public sealed partial class ConstructionWindow : EditorWindow
 
     void OnGUI()
     {
+        if(componentRoot) return;
         if(EditorApplication.isPlayingOrWillChangePlaymode)
         { EditorGUILayout.HelpBox("Construction is available in Edit Mode.",MessageType.Info);return; }
         var next=(B)EditorGUILayout.ObjectField("Blueprint",asset,typeof(B),false);
         if(next!=asset && (!hasUnsavedChanges || EditorUtility.DisplayDialog("Change blueprint","Discard draft?","Discard","Cancel")))
         { Load(next); GUIUtility.ExitGUI(); }
+        FileActions();
         if(!draft) return;
+        if(pickDevice!=null) {DevicePickGUI();return;}
         Shortcut(Event.current);
         EditorGUILayout.BeginHorizontal();
         if(GUILayout.Button("Apply")) Apply();
@@ -222,7 +234,7 @@ public sealed partial class ConstructionWindow : EditorWindow
         var nextPanel=(Panel)GUILayout.Toolbar((int)panel,sections,GUILayout.Height(25));
         if(nextPanel!=panel)
         {
-            if(nextPanel!=Panel.Edit || partTool!=null || propTool!=null) Cancel();
+            if((nextPanel!=Panel.Edit && nextPanel!=Panel.Wiring) || partTool!=null || propTool!=null) Cancel();
             ShowPanel(nextPanel);
         }
         scroll=EditorGUILayout.BeginScrollView(scroll);
@@ -243,7 +255,7 @@ public sealed partial class ConstructionWindow : EditorWindow
         if(GUILayout.Button("+",GUILayout.Width(28))) {Record();draft.AddNode();index=draft.Nodes.Count-1;}
         if(draft.Nodes.Count>1 && GUILayout.Button("−",GUILayout.Width(28)) &&
             EditorUtility.DisplayDialog("Remove node","Delete its parts, props and access points?","Remove","Cancel"))
-        {Record();draft.RemoveNode(Node);active=-1;index=0;}
+        {Record();foreach(var p in Node.Props) foreach(var device in p.devices) Forget(device.id);draft.RemoveNode(Node);active=-1;index=0;}
         if(active!=index) SelectNode(index);
         EditorGUILayout.EndHorizontal();
         int level=EditorGUILayout.IntField("Floor",floor);
@@ -263,7 +275,11 @@ public sealed partial class ConstructionWindow : EditorWindow
             var angles=EditorGUILayout.Vector3Field("Node rotation",Node.rotation.eulerAngles);
             if(EditorGUI.EndChangeCheck()) {Record();Node.position=pos;Node.rotation=Quaternion.Euler(angles);Refresh();}
             EditorGUI.BeginChangeCheck();
-            Vector3 size=EditorGUILayout.Vector3Field("Cell size (m)",draft.cellSize);
+            bool fixedGrid=false;
+            for(int n=0;n<draft.Nodes.Count;n++) if(draft.Nodes[n].HasCuts) {fixedGrid=true;break;}
+            EditorGUI.BeginDisabledGroup(fixedGrid);
+            Vector3 size=EditorGUILayout.Vector3Field(new GUIContent("Cell size (m)","Set before cutting. Existing openings depend on this spacing."),draft.cellSize);
+            EditorGUI.EndDisabledGroup();
             if(EditorGUI.EndChangeCheck())
             {
                 Record();
@@ -275,7 +291,9 @@ public sealed partial class ConstructionWindow : EditorWindow
             global=EditorGUILayout.Toggle("World handles",global);
             snap=Vector3.Max(Vector3.zero,EditorGUILayout.Vector3Field("Snap • metres / degrees / scale (0 off)",snap));
         }
+        if(panel==Panel.Edit) EquipmentSlot("Structure equipment",draft.equipment,null);
         DisplayFilters();
+        showPhysics=EditorGUILayout.ToggleLeft("Collider and portal guides",showPhysics);
         if(panel==Panel.Edit) Hierarchy();
         EditorGUILayout.Space(5);
         string state=partTool!=null?"Place part • "+partTool:propTool!=null?"Place prop • "+propTool:"Select / manipulate";
@@ -290,6 +308,7 @@ public sealed partial class ConstructionWindow : EditorWindow
             Catalog();
         }
         else if(panel==Panel.Portals) Anchors();
+        else if(panel==Panel.Wiring) WiringPanel();
         else if(anchor!=null) AnchorInspector();
         else if(Prop!=null || cell.HasValue) SelectionInspector();
         else EditorGUILayout.HelpBox("Select a part or prop in the hierarchy or Scene View. Cyan dots select portals.",MessageType.Info);
@@ -317,17 +336,33 @@ public sealed partial class ConstructionWindow : EditorWindow
                 world?Quaternion.Inverse(root.rotation)*Quaternion.Euler(euler):Quaternion.Euler(euler),scale);
             EditorGUILayout.BeginHorizontal();
             if(GUILayout.Button("Duplicate")) Duplicate();
+            duplicateWires=GUILayout.Toggle(duplicateWires,"With wires");
             if(GUILayout.Button("Delete Prop")) DeleteSelection();
             EditorGUILayout.EndHorizontal();
+            if(Prop==p)
+            {
+                var definition=draft.models.Prop(p.type);
+                EquipmentSlot("Prop components",p.model,definition.prefab,definition);
+                DeviceInspector(p);
+                SavePropType(p,definition);
+                MountInspector(p);
+            }
         }
         else if(cell.HasValue && Node.GetPart(cell.Value)!=null)
         {
             var a=cell.Value;
             EditorGUILayout.LabelField(Node.GetPart(a).type+" "+a+" • "+Node.GetConnections(draft.models,a));
+            var part=Node.GetPart(a);
+            var model=draft.models.Part(part.type);
+            EquipmentSlot("Interior components",part.inside,model.interiorPrefab);
+            EquipmentSlot("Exterior components",part.outside,model.prefab);
+            PartActions(Node.GetPart(a));
             foreach(var dir in dirs)
             {
                 var b=a+dir;
                 if(Node.GetPart(b)==null) continue;
+                if(Node.HasConnectionOverride(a,b) && GUILayout.Button("Reset connection to "+b))
+                {Record();Node.ResetConnection(a,b);Refresh();}
                 bool open=Node.IsOpen(draft.models,a,b);
                 if(EditorGUILayout.Toggle("Open to "+b,open)!=open)
                 {
@@ -353,8 +388,10 @@ public sealed partial class ConstructionWindow : EditorWindow
         foreach(var p in draft.models.parts)
             if(p.ToString().IndexOf(filter,StringComparison.OrdinalIgnoreCase)>=0 && GUILayout.Button((partTool==p.id?"● ":"")+p))
             {bool clear=partTool==p.id;Cancel();if(!clear) partTool=p.id;}
+        DeviceCatalog();
         EditorGUILayout.LabelField("Props",EditorStyles.boldLabel);
-        target=(Side)EditorGUILayout.EnumPopup("Place on",target);
+        using(new EditorGUI.DisabledScope(propTool!=null && propTool.StartsWith("device/",StringComparison.Ordinal)))
+            target=(Side)EditorGUILayout.EnumPopup("Place on",target);
         foreach(var p in draft.models.props)
             if(p.ToString().IndexOf(filter,StringComparison.OrdinalIgnoreCase)>=0 && GUILayout.Button((propTool==p.id?"● ":"")+p))
             {
@@ -363,6 +400,7 @@ public sealed partial class ConstructionWindow : EditorWindow
                 if(!clear)
                 {
                     propTool=p.id;
+                    target=PropConfiguration.SideFor(p,target);
                     if(mode!=Side.Both && target!=Side.Both && mode!=target) {mode=target;Arrange();}
                 }
             }
@@ -374,12 +412,13 @@ public sealed partial class ConstructionWindow : EditorWindow
         if(anchor!=null) {DeleteAnchor();return;}
         bool prop=Prop!=null;
         if(!prop && (!cell.HasValue || Node.GetPart(cell.Value)==null)) return;
-        if(!prop && Node.pool is {enabled:true} pool && Node.GetPart(cell.Value).cells.Exists(pool.Contains) &&
+        if(!prop && Node.pools.Exists(pool=>Node.GetPart(cell.Value).cells.Exists(pool.Contains)) &&
             !EditorUtility.DisplayDialog("Remove part and moonpool?","This tile supports the moonpool. Removing it restores the other floors and removes both portals.","Remove both","Cancel")) return;
         if(!prop && Node.Props.Count>0 && !EditorUtility.DisplayDialog("Remove part","Props remain in place and may lose support.","Remove","Cancel")) return;
         Record(prop);
         if(prop)
         {
+            foreach(var s in Prop.devices) Forget(s.id);
             Node.RemoveProp(selected);
             if(frame) {inside.RemoveVisual(selected);outside.RemoveVisual(selected);}
         }
@@ -387,25 +426,43 @@ public sealed partial class ConstructionWindow : EditorWindow
         Cancel();
     }
 
-    static Vector3 Snap(Vector3 v,float step)
-    {
-        if(step>0) for(int i=0;i<3;i++) v[i]=Mathf.Round(v[i]/step)*step;
-        return v;
-    }
+    static Vector3 Snap(Vector3 v,float step)=>ConstructionCore.Snap(v,step);
 
     internal void ChangeProp(Vector3 position,Quaternion rotation,Vector3 scale)
     {
         var p=Prop;
         if(p==null) return;
         // Snapping one operation must not round unrelated channels.
-        position=position==p.position?p.position:Snap(position,snap.x);
-        rotation=rotation==p.rotation?p.rotation:snap.y>0?Quaternion.Euler(Snap(rotation.eulerAngles,snap.y)):rotation;
+        requested=position;
+        position=position==p.position?p.position:p.mount.Resolve(p.position,position,snap.x);
+        float angle=p.mount.angleStep>0?p.mount.angleStep:snap.y;
+        rotation=rotation==p.rotation?p.rotation:angle>0?Quaternion.Euler(Snap(rotation.eulerAngles,angle)):rotation;
         scale=scale==p.scale?p.scale:Snap(scale,snap.z);
+        var m=p.mount;
+        if(m.lockToSurface && m.surfaceNormal!=default && frame)
+        {
+            var view=SelectedRoot()==inside.root?inside:outside;
+            var foot=rotation*Vector3.Scale(m.mountingPoint,scale);
+            var normal=m.surfaceNormal;
+            var contact=Vector3.ProjectOnPlane(position+foot-m.surfacePoint,normal)+m.surfacePoint;
+            var ray=new Ray(view.root.TransformPoint(contact+normal*.02f),view.root.TransformDirection(-normal));
+            view.root.GetComponentsInChildren(false,colliders);
+            bool supported=false;
+            foreach(var c in colliders)
+                if(!c.isTrigger && (view.OwnerOf(c.transform)??"")== (m.support??"") && c.Raycast(ray,out var hit,.04f) &&
+                   Vector3.Dot(hit.normal,-ray.direction)>.99f) {supported=true;break;}
+            var projected=contact+normal*m.offset-foot;
+            if(!supported || (m.Resolve(p.position,projected,0)-projected).sqrMagnitude>1e-6f)
+            {ShowNotification(new GUIContent("Surface missing or constraints conflict"));return;}
+            position=projected;
+        }
         if(position==p.position && rotation==p.rotation && scale==p.scale) return;
         Undo.RecordObject(draft,PropEdit);
         hasUnsavedChanges=true;
         Node.SetPropTransform(selected,position,rotation,scale);
-        if(frame) {inside.UpdateTransform(p);outside.UpdateTransform(p);}
+        if(frame) foreach(var part in Node.Props)
+            if(part==p || !string.IsNullOrEmpty(part.mount.parent))
+            {inside.UpdateTransform(part);outside.UpdateTransform(part);}
         SceneView.RepaintAll();
         Repaint();
     }
@@ -450,8 +507,67 @@ public sealed partial class ConstructionWindow : EditorWindow
         v.Frame(b,true);
     }
 
+    bool pickingSurface,showPhysics;
+    Vector3 requested;
+    void DrawPhysics(View view)
+    {
+        view.root.GetComponentsInChildren(false,colliders);
+        foreach(var c in colliders)
+        {
+            if(c is not BoxCollider box) continue;
+            var color=c.isTrigger?Color.green:view.OwnerOf(c.transform)!=null?Color.yellow:Color.cyan;
+            using var scope=new Handles.DrawingScope(color,c.transform.localToWorldMatrix);
+            Handles.DrawWireCube(box.center,box.size);
+        }
+    }
+    void MountInspector(B.Placement p)
+    {
+        int index=0;
+        while(Node.Props[index]!=p) index++;
+        using var so=new SerializedObject(draft);
+        var rules=so.FindProperty($"nodes.Array.data[{active}].props.Array.data[{index}].mount");
+        EditorGUILayout.PropertyField(rules,true);
+        if(so.hasModifiedProperties){Record(true);so.ApplyModifiedPropertiesWithoutUndo();}
+        if(!rules.isExpanded) return;
+        if(!string.IsNullOrEmpty(p.mount.parent))
+            EditorGUILayout.HelpBox("Attached to "+Short(p.mount.parent)+". Moving the support carries this prop.",MessageType.Info);
+        EditorGUILayout.LabelField($"Requested {requested:F2} → {p.position:F2}");
+        if(p.mount.surfaceNormal!=default)
+            EditorGUILayout.LabelField($"Normal {p.mount.surfaceNormal:F2} • offset {p.mount.offset:F3} m");
+        if(p.mount.lockToSurface && p.mount.surfaceNormal==default)
+            EditorGUILayout.HelpBox("Pick a support first",MessageType.Warning);
+        if(GUILayout.Button(pickingSurface?"Cancel surface pick":"Pick surface in scene")) pickingSurface=!pickingSurface;
+        if(GUILayout.Button("Clear constraints")) {Record(true);p.mount=new();pickingSurface=false;}
+        foreach(var other in Node.Props)
+            if(!draft.models.Prop(other.type).physical && Node.CanMount(p,other) && GUILayout.Button((p.mount.parent==other.id?"Detach ":"Mount on ")+other.type+" "+Short(other.id)))
+            {Record(true);p.mount.parent=p.mount.parent==other.id?null:other.id;}
+    }
+
     void HandleProp(B.Placement p)
     {
+        var evt=Event.current;
+        if(pickingSurface && evt.type==EventType.MouseDown && evt.button==0 && !evt.alt)
+        {
+            var view=SelectedRoot()==inside.root?inside:outside;
+            var ray=HandleUtility.GUIPointToWorldRay(evt.mousePosition);
+            float nearest=float.PositiveInfinity;
+            RaycastHit best=default;
+            foreach(var panel in view.root.GetComponentsInChildren<Collider>())
+                if(!panel.isTrigger && view.OwnerOf(panel.transform)!=p.id && panel.Raycast(ray,out var hit,nearest) && p.mount.Accept(view.root.InverseTransformDirection(hit.normal)))
+                {nearest=hit.distance;best=hit;}
+            if(best.collider)
+            {
+                var normal=view.root.InverseTransformDirection(best.normal);
+                Record(true);
+                p.mount.surfacePoint=view.root.InverseTransformPoint(best.point);
+                p.mount.surfaceNormal=normal;
+                p.mount.support=view.OwnerOf(best.collider.transform);
+                var r=p.mount.alignToSurface?Quaternion.FromToRotation(p.rotation*Vector3.up,normal)*p.rotation:p.rotation;
+                ChangeProp(view.root.InverseTransformPoint(best.point)+normal*p.mount.offset-r*Vector3.Scale(p.mount.mountingPoint,p.scale),r,p.scale);
+                pickingSurface=false;
+            }
+            evt.Use();return;
+        }
         Transform root=SelectedRoot();
         var pos=root.TransformPoint(p.position);
         var rot=root.rotation*p.rotation;
@@ -521,6 +637,9 @@ public sealed partial class ConstructionWindow : EditorWindow
             EditorGUILayout.EndHorizontal();
             if(!show) continue;
             EditorGUI.indentLevel++;
+            foreach(var well in n.pools)
+                if(GUILayout.Button(well.label+" • "+well.cell))
+                { SelectNode(i); SelectAnchor(n.access.Find(a=>a.id==well.innerId)); }
             if(Group(n.id+"/parts","Parts ("+n.Parts.Count+")"))
                 foreach(var part in n.Parts)
                 {
@@ -537,7 +656,8 @@ public sealed partial class ConstructionWindow : EditorWindow
             if(Group(n.id+"/props","Props ("+n.Props.Count+")"))
                 foreach(var p in n.Props)
                 {
-                    string text=(i==active && selected==p.id?"● ":"")+draft.models.Prop(p.type)+" • "+Short(p.id)+"  "+p.side;
+                    string title=p.devices.Count>0?p.devices[0].label:draft.models.Prop(p.type).ToString();
+                    string text=(i==active && selected==p.id?"● ":"")+title+" • "+Short(p.id)+"  "+p.side;
                     if(GUILayout.Button(new GUIContent(text,p.id),EditorStyles.miniButton))
                     {
                         SelectNode(i);
@@ -579,9 +699,7 @@ public sealed partial class ConstructionWindow : EditorWindow
         var p=Prop;
         if(p==null) return;
         Record(true);
-        var copy=Node.AddProp(draft.models,p.type,p.side,p.position);
-        copy.rotation=p.rotation;
-        copy.scale=p.scale;
+        var copy=ConstructionCore.Duplicate(draft,Node,p,duplicateWires);
         Place(copy,exteriorSelection);
         tool=Tool.Move;
     }
@@ -623,7 +741,8 @@ public sealed partial class ConstructionWindow : EditorWindow
             if(exterior) owner=outside.OwnerOf(picked.transform);
             if(owner!=null)
             {
-                SelectProp(Node.GetProp(owner),exterior);
+                if(pickDevice!=null) PickPlacement(Node.GetProp(owner));
+                else SelectProp(Node.GetProp(owner),exterior);
                 return true;
             }
         }
@@ -636,7 +755,8 @@ public sealed partial class ConstructionWindow : EditorWindow
             Check(outside,p);
         }
         if(hit==null) return false;
-        SelectProp(hit,external);
+        if(pickDevice!=null) PickPlacement(hit);
+        else SelectProp(hit,external);
         return true;
 
         void Check(View view,B.Placement p)
@@ -674,9 +794,20 @@ public sealed partial class ConstructionWindow : EditorWindow
 
     void Viewport(SceneView view)
     {
+        if(componentRoot) return;
+        if(!frame && context && draft && draft.models && cut.HasValue && Event.current.type==EventType.Repaint && !Application.isPlaying)
+        {
+            var f=cut.Value;
+            var sceneOrigin=f.side==Side.Interior?context.interiorOrigin:context.exteriorOrigin;
+            if(!sceneOrigin) sceneOrigin=context.transform;
+            using(new Handles.DrawingScope(sceneOrigin.localToWorldMatrix*Matrix4x4.TRS(Node.position,Node.rotation,Vector3.one)))
+            {
+                DrawPanels(f,cutIssue==null);
+            }
+        }
         if(!frame || !draft || !draft.models || StageUtility.GetCurrentStage()!=stage) return;
         var e=Event.current;
-        if(e.alt || Shortcut(e)) return;
+        if(e.alt || pickDevice==null && Shortcut(e)) return;
         int id=GUIUtility.GetControlID(FocusType.Passive);
         if(e.type==EventType.Layout) HandleUtility.AddDefaultControl(id);
         if(e.type==EventType.MouseDown && e.button==2 && GUIUtility.hotControl==0)
@@ -696,6 +827,7 @@ public sealed partial class ConstructionWindow : EditorWindow
             if(e.type==EventType.MouseUp) {GUIUtility.hotControl=0;e.Use();}
             return;
         }
+        if(pickDevice!=null) {PickScene(e,id);return;}
         if(e.type==EventType.MouseDown && e.button==1 && GUIUtility.hotControl==0) {Cancel();e.Use();return;}
         if(e.type==EventType.KeyDown && !EditorGUIUtility.editingTextField && GUIUtility.hotControl==0)
         {
@@ -710,9 +842,16 @@ public sealed partial class ConstructionWindow : EditorWindow
             e.Use(); view.Repaint();return;
         }
         DrawEditing();
+        if(showPhysics && e.type==EventType.Repaint)
+        {
+            if(mode!=Side.Exterior) DrawPhysics(inside);
+            if(mode!=Side.Interior) DrawPhysics(outside);
+        }
+        if(panel==Panel.Wiring && e.type==EventType.Repaint) DrawWires();
+        if(cut.HasValue) return;
         if(Prop!=null)
         {
-            if(e.type==EventType.Repaint) {Highlight(inside);Highlight(outside);}
+            if(e.type==EventType.Repaint) {Highlight(inside);Highlight(outside);DrawDevice(Prop);}
             HandleProp(Prop);
         }
         Vector2 middle=view.camera.pixelRect.size*(.5f/EditorGUIUtility.pixelsPerPoint);
@@ -762,7 +901,7 @@ public sealed partial class ConstructionWindow : EditorWindow
             ?target==Side.Exterior:point.x>inside.root.GetComponent<Renderer>().bounds.max.x+size.x*.5f));
         var origin=external?outside.root:inside.root;
         var local=origin.InverseTransformPoint(point);
-        Vector3Int grid=new(Mathf.RoundToInt(local.x/size.x),floor,Mathf.RoundToInt(local.z/size.z));
+        var grid=ConstructionCore.Cell(local,size,floor);
         if(partTool!=null && e.type==EventType.Repaint)
         {
             using(new Handles.DrawingScope(new Color(.4f,.8f,1,.35f)))
@@ -784,24 +923,46 @@ public sealed partial class ConstructionWindow : EditorWindow
             if(!type.prefab && (type.primitive==PrimitiveType.Cylinder || type.primitive==PrimitiveType.Capsule))
                 extent.y*=2;
             var pos=Snap(local+Vector3.up*(extent.y*.5f),snap.x);
-            Handles.DrawWireCube(origin.TransformPoint(pos),extent);
+            var orientation=Quaternion.identity;
+            if(surfaceMount && propTool.StartsWith("device/",StringComparison.Ordinal))
+            {
+                float nearest=float.PositiveInfinity;
+                foreach(var panel in origin.GetComponentsInChildren<BoxCollider>())
+                {
+                    if((external?outside:inside).OwnerOf(panel.transform)!=null ||
+                       !panel.Raycast(ray,out var hit,nearest)) continue;
+                    nearest=hit.distance;
+                    float depth=Vector3.Dot(extent,new Vector3(Mathf.Abs(hit.normal.x),Mathf.Abs(hit.normal.y),Mathf.Abs(hit.normal.z)))*.5f;
+                    if(propTool is "device/Button" or "device/AnalogLever" or "device/BinaryLever" or "device/Indicator")
+                    {
+                        // These panel faces point down local -Z.
+                        var normal=origin.InverseTransformDirection(hit.normal);
+                        orientation=Quaternion.LookRotation(-normal,Mathf.Abs(normal.y)>.99f?Vector3.forward:Vector3.up);
+                        depth=extent.z*.5f;
+                    }
+                    pos=origin.InverseTransformPoint(hit.point+hit.normal*depth);
+                }
+            }
+            using(new Handles.DrawingScope(Matrix4x4.TRS(origin.TransformPoint(pos),origin.rotation*orientation,Vector3.one)))
+                Handles.DrawWireCube(default,extent);
             if(click)
             {
                 Record(true);
                 var p=Node.AddProp(draft.models,propTool,target,pos);
+                p.rotation=orientation;
                 Place(p,external);
             }
         }
         else if(partTool!=null)
         {
             var def=draft.models.Part(partTool);
-            bool valid=true;
+            bool valid=Node.PlanPart(draft.models,partTool,grid,turns,null,plannedCells)==null;
             foreach(var offset in def.footprint)
             {
                 var c=grid+Vector3Int.RoundToInt(Quaternion.Euler(0,90*turns,0)*(Vector3)offset);
                 bool free=Node.GetPart(c)==null;
                 valid&=free;
-                using(new Handles.DrawingScope(free?Color.green:Color.red))
+                using(new Handles.DrawingScope(valid && free?Color.green:Color.red))
                     Handles.DrawWireCube(origin.TransformPoint(Vector3.Scale(c,size)),size);
             }
             if(click && valid) { Record();Node.AddPart(draft.models,partTool,grid,turns);Refresh(); }

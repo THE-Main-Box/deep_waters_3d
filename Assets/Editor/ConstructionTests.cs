@@ -79,7 +79,7 @@ public class ConstructionTests
     }
     [Test] public void DemoLoads()
     {
-        var asset=AssetDatabase.LoadAssetAtPath<B>("Assets/Blueprints/Construction/AntiqueSubDemo.asset");
+        var asset=AssetDatabase.LoadAssetAtPath<B>("Assets/Blueprints/Sandbox/Nereida.asset");
         Assert.NotNull(asset);
         Assert.NotNull(asset.models);
         foreach(var n in asset.Nodes)
@@ -177,6 +177,15 @@ public class ConstructionTests
         Assert.Less(Vector3.Dot(a.rotation*Vector3.forward,b.rotation*Vector3.forward),-.999f);
         Assert.Null(node.CreatePassage(data,face));
         node.MoveAnchor(b,Vector3.left);
+        Assert.AreEqual(face.Point(data.cellSize),b.position);
+        Assert.True(node.GetOpening(b,out var linked));
+        linked.offset=Vector2.zero;
+        Assert.True(node.SetFace(data,linked));
+        Assert.AreEqual(linked.Point(data.cellSize),a.position);
+        Assert.AreEqual(a.position,b.position);
+        // Independent anchors still support linked and unlinked translations.
+        a.openingId=b.openingId=null;
+        node.MoveAnchor(b,Vector3.left);
         Assert.AreEqual(Vector3.left,a.position);
         a.matchPosition=false;
         node.MoveAnchor(a,Vector3.right);
@@ -185,13 +194,66 @@ public class ConstructionTests
         Assert.False(node.PositionsLinked(a));
     }
 
+    [TestCase(2,1)]
+    [TestCase(3,1)]
+    [TestCase(1,3)]
+    [TestCase(3,2)]
+    public void ContinuousOpening(int width,int height)
+    {
+        for(int x=0;x<width;x++) for(int y=0;y<height;y++)
+            node.AddPart(set,"a",new Vector3Int(x,y,0));
+        var f=new FaceOpening{normal=Vector3Int.forward,partial=true,state=FaceState.Open,
+            size=new Vector2(4*width-1,3*height-1),offset=new Vector2(2*(width-1),1.5f*(height-1))};
+        var gate=node.CreatePassage(data,f);
+        Assert.NotNull(gate);
+        var end=new Vector3Int(width-1,height-1,0);
+        f=node.Face(end,f.normal,Side.Interior);
+        Assert.AreEqual(gate.openingId,f.id);
+        var root=new GameObject("Continuous fixture");
+        root.transform.position=new Vector3(1300,1100,1390);
+        var view=new StructureComponent.Representation(root.transform,Side.Exterior);
+        try
+        {
+            view.Build(data,node);
+            Physics.SyncTransforms();
+            bool Hit(float x,float y)=>Physics.Raycast(root.transform.position+new Vector3(x,y,1),Vector3.forward,2);
+            for(int x=0;x<width;x++) for(int y=0;y<height;y++)
+            {
+                Assert.False(Hit(x*4,y*3));
+                if(x>0) Assert.False(Hit(x*4-2,y*3));
+                if(y>0) Assert.False(Hit(x*4,y*3-1.5f));
+            }
+            Assert.True(Hit(-1.8f,0)); Assert.True(Hit(4*width-2.2f,0));
+            Assert.True(Hit(0,-1.3f)); Assert.True(Hit(0,3*height-1.7f));
+            f.size+=Vector2.one*10;
+            Assert.False(node.SetFace(data,f));
+            f.size=Vector2.one; f.offset=new Vector2(.25f,0);
+            Assert.True(node.SetFace(data,f));
+            Assert.AreEqual(f.Point(data.cellSize),node.Peer(gate).position);
+            Assert.AreEqual(Vector2.one,gate.dimensions);
+            Assert.False(node.Face(end,f.normal,Side.Interior).partial);
+            f.partial=false;f.state=FaceState.Automatic;
+            Assert.True(node.SetFace(data,f));
+            view.Build(data,node);
+            Physics.SyncTransforms();
+            Assert.True(Hit(0,0));
+            Assert.False(gate.open);
+        }
+        finally {view.Dispose();Object.DestroyImmediate(root);}
+    }
+
     [Test] public void WindowPropLifecycle()
     {
         if(SystemInfo.graphicsDeviceType==UnityEngine.Rendering.GraphicsDeviceType.Null)
             Assert.Ignore("Opening Scene View requires a graphics device.");
-        var source=AssetDatabase.LoadAssetAtPath<B>("Assets/Blueprints/Construction/AntiqueSubDemo.asset");
+        var modelPath=AssetDatabase.GenerateUniqueAssetPath("Assets/ConstructionTestModels.asset");
+        var fixture=ScriptableObject.CreateInstance<ModelSet>();
+        fixture.parts.Add(new ModelSet.PartType{id="room",allowVertical=true});
+        fixture.props.Add(new ModelSet.PropType{id="crate"});
+        AssetDatabase.CreateAsset(fixture,modelPath);
         var path=AssetDatabase.GenerateUniqueAssetPath("Assets/ConstructionEditTest.asset");
-        var asset=Object.Instantiate(source);
+        var asset=ScriptableObject.CreateInstance<B>();
+        asset.models=fixture;
         // Build the test layout independently of the user's editable construction.
         var testNode=asset.AddNode();
         while(asset.Nodes[0]!=testNode) asset.RemoveNode(asset.Nodes[0]);
@@ -274,10 +336,26 @@ public class ConstructionTests
             Assert.AreEqual(1,w.Draft.Nodes[0].access.Count);
             w.SelectAnchor(w.Draft.Nodes[0].access[0]);
             Assert.True(Key(KeyCode.Backspace));
+            var cut=new FaceOpening{cell=lower,normal=Vector3Int.forward,state=FaceState.Open,
+                partial=true,size=new Vector2(2,5),offset=new Vector2(0,1.5f)};
+            w.cut=cut;
+            Assert.False(w.Draft.Nodes[0].Face(lower,cut.normal,cut.side).partial);
+            Assert.True(Key(KeyCode.Escape));
+            Assert.False(w.cut.HasValue);
+            w.cut=cut;
+            Undo.IncrementCurrentGroup();
+            w.CommitFace(w.cut.Value);
+            Undo.IncrementCurrentGroup();
+            Undo.PerformUndo();
+            Assert.False(w.Draft.Nodes[0].Face(lower,cut.normal,cut.side).partial);
+            Undo.PerformRedo();
+            var key=w.Draft.Nodes[0].Face(lower,cut.normal,cut.side).id;
+            Assert.IsNotEmpty(key);
             w.SaveChanges();
             AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceUpdate);
             var saved=AssetDatabase.LoadAssetAtPath<B>(path);
             Assert.IsEmpty(saved.Nodes[0].access);
+            Assert.AreEqual(key,saved.Nodes[0].Face(lower+Vector3Int.up,cut.normal,cut.side).id);
             Assert.True(saved.Nodes[0].IsOpen(saved.models,lower,lower+Vector3Int.up));
             foreach(var removed in new[]{id,duplicate,buttonId})
                 Assert.IsNull(saved.Nodes[0].GetProp(removed));
@@ -287,6 +365,7 @@ public class ConstructionTests
             EditorGUIUtility.editingTextField=editing;
             Object.DestroyImmediate(w);
             AssetDatabase.DeleteAsset(path);
+            AssetDatabase.DeleteAsset(modelPath);
         }
     }
 }

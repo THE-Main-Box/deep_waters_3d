@@ -92,11 +92,10 @@ public sealed class PortalRenderer : MonoBehaviour
     // Clip the actual rectangle against the six frustum planes. A convex quad gains at
     // most one vertex per plane, including when it covers the entire viewport.
     readonly Vector3[] polygon=new Vector3[12], clipped=new Vector3[12];
-    bool IntersectsView(Transform t,Vector2 size)
+    bool IntersectsView(Transform t,Vector2 size,Vector3 p)
     {
         var x=t.right*(size.x*.5f);
         var y=t.up*(size.y*.5f);
-        var p=t.position;
         var source=polygon;
         var dest=clipped;
         source[0]=p-x-y;source[1]=p+x-y;source[2]=p+x+y;source[3]=p-x+y;
@@ -142,15 +141,21 @@ public sealed class PortalRenderer : MonoBehaviour
             float distance=new Vector3(Mathf.Max(0,Mathf.Abs(local.x)-gate.size.x*.5f),
                 Mathf.Max(0,Mathf.Abs(local.y)-gate.size.y*.5f),local.z).sqrMagnitude;
             if(distance>maximumRenderDistance*maximumRenderDistance ||
-                (!renderBothSides && Vector3.Dot(delta,t.forward)<=0)) continue;
-            if(renderOnlyWhenVisible && !IntersectsView(t,gate.size)) continue;
-            Draw(gate,VisibleCount,VisibleCount%limit);
+                (!renderBothSides && Vector3.Dot(delta,t.forward)<=0 && distance>gate.transitionDepth*gate.transitionDepth)) continue;
+            // Cull the same quad that will be drawn. At the eye plane the original
+            // rectangle can be entirely behind the frustum for a frame or longer.
+            var surface=t.position;
+            if(Mathf.Abs(local.x)<gate.size.x*.5f && Mathf.Abs(local.y)<gate.size.y*.5f &&
+                Mathf.Abs(local.z)<gate.transitionDepth)
+                surface+=t.forward*Mathf.Min(0,local.z-Mathf.Min(.002f,gate.transitionDepth));
+            if(renderOnlyWhenVisible && !IntersectsView(t,gate.size,surface)) continue;
+            Draw(gate,VisibleCount,VisibleCount%limit,surface);
             VisibleCount++;
         }
         for(int i=VisibleCount;i<slots.Count;i++) slots[i].portal=null;
     }
 
-    void Draw(PortalComponent gate,int index,int cameraIndex)
+    void Draw(PortalComponent gate,int index,int cameraIndex,Vector3 surfacePosition)
     {
         if(cameraIndex==views.Count)
         {
@@ -197,7 +202,7 @@ public sealed class PortalRenderer : MonoBehaviour
             RenderCount++;
         }
         var t=gate.transform;
-        slot.surface.transform.SetPositionAndRotation(t.position,t.rotation);
+        slot.surface.transform.SetPositionAndRotation(surfacePosition,t.rotation);
         slot.surface.transform.localScale=new Vector3(gate.size.x,gate.size.y,1);
         slot.surface.ResetBounds();
         var bounds=slot.surface.bounds;
@@ -215,17 +220,30 @@ public sealed class PortalRenderer : MonoBehaviour
         c.cullingMask=observer.cullingMask & destinationCullingMask;
         c.transform.SetPositionAndRotation(gate.MapPoint(transform.position),gate.Mapping*transform.rotation);
         c.ResetWorldToCameraMatrix();
+        // Preserve the observer's lens shift and aspect even when the texture was rounded.
+        c.aspect=observer.aspect;
         c.projectionMatrix=observer.projectionMatrix;
+        c.useOcclusionCulling=false;
         var dst=gate.destination;
         Vector3 n=dst.transform.forward;
-        if(Vector3.Dot(n,c.transform.position-dst.transform.position)>0) n=-n;
-        var p=dst.transform.position+n*clipPlaneOffset;
+        if(Vector3.Dot(n,c.transform.position-dst.transform.position)>gate.transitionDepth) n=-n;
+        float separation=-Vector3.Dot(n,c.transform.position-dst.transform.position);
+        var p=dst.transform.position+n*Mathf.Max(.0005f,Mathf.Min(clipPlaneOffset,separation*.25f));
         view.liquid.EntryPlane=new Vector4(n.x,n.y,n.z,-Vector3.Dot(n,p));
         view.liquid.PortalSpace=dst.sourceSpace;
-        if(useObliqueClipping)
+        if(useObliqueClipping && separation>.0005f)
         {
             var clip=c.worldToCameraMatrix.inverse.transpose*view.liquid.EntryPlane;
-            c.projectionMatrix=c.CalculateObliqueMatrix(clip);
+            // Replace only clip Z. The projected XY of a point must remain identical
+            // to the main view even for a grazing ray or off-centre projection.
+            var projection=observer.projectionMatrix;
+            var corner=projection.inverse*new Vector4(Mathf.Sign(clip.x),Mathf.Sign(clip.y),1,1);
+            float denominator=Vector4.Dot(clip,corner);
+            if(denominator>1e-6f)
+            {
+                projection.SetRow(2,clip*(2f/denominator)-projection.GetRow(3));
+                c.projectionMatrix=projection;
+            }
         }
         // Synchronous auxiliary render only. The observer's draw calls never include a second portal.
         try

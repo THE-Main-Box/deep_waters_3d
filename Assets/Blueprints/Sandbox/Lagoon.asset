@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79a6d8e6ef9e4c8fa8552e3822ae7ff7, type: 3}
+  m_Name: Lagoon
+  m_EditorClassIdentifier: Assembly-CSharp::WorldProfile
+  seed: 707368ef890343d58cab5e8f1ddc5252
+  dimensions: {x: 4, y: 4}
+  chunkSize: 96
+  resolution: 130
+  elevation: {x: -80.2, y: 4.43}
+  algorithm: {fileID: 11400000, guid: b908d7509744817829809c8775766905, type: 2}
+  seaLevel: 45.45
+  mode: 0
+  tiles: []
+  transition:
+    factor: 0
+    width: 16
+  cliffMaterial: {fileID: 2100000, guid: d6a716dab64d068318acf50382d8df65, type: 2}
+  terrainMaterial: {fileID: -876546973899608171, guid: def488a52add6574d9f295a507032cb8, type: 3}
+  edges: []
+  distribution: {fileID: 0}
+  biomes: []
+  overrides: []
+  surfaces: {fileID: 11400000, guid: 6ed00e8d443e927e0ba59ab6e65dbcb5, type: 2}
+  alphamapSize: 79
+  surfaceBlendWidth: 14.7
+  surfaceBlendIntensity: 0.35
+  generateProps: 1
+  props: {fileID: 11400000, guid: 69cfdfb20d0e2ff3184be4951d97f100, type: 2}
+  generateLiquids: 1
+  liquids:
+  - liquid: {fileID: 11400000, guid: 1f9ff9a7fa0c00a0caa291af384c605d, type: 2}
+    visualOverride: {fileID: 0}
+    footprint:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 1
+      height: 1
+    levels: {x: -72, y: 0}
+    freeSurface: 1
+    renderSurface: 1
+    dynamicSurface: 0
+    resolution: 160
+    flow: {x: 0, y: 0, z: 0}
+    blendWidth: 8

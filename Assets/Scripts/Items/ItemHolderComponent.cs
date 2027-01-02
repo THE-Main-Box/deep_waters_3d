@@ -13,6 +13,8 @@ public sealed class ItemHolderComponent : MonoBehaviour
     public ItemComponent CurrentItem { get; private set; }
     /// <summary>Indica se existe uma instância equipada.</summary>
     public bool HasItem => CurrentItem != null;
+    /// <summary>Somente comandos iniciados pelo item equipado e ainda não liberados.</summary>
+    public bool IsUsingItem => HasItem && (primary || secondary);
     /// <summary>Notifica a instância final depois de cada alteração. Null indica desequipamento.</summary>
     public event Action<ItemComponent> ItemChanged;
 

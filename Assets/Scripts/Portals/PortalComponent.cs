@@ -10,6 +10,7 @@ public sealed class PortalComponent : MonoBehaviour,IInteractable
 {
     internal static readonly List<PortalComponent> Active=new();
     public string id;
+    [Range(0,.1f)] public float transitionDepth=.025f;
     [Tooltip("Null denotes open world. Generated interiors use their node root.")] public Transform sourceSpace;
     public PortalComponent destination;
     public Vector2 size=new(2,3);
@@ -22,6 +23,7 @@ public sealed class PortalComponent : MonoBehaviour,IInteractable
     [Min(0)] public float activationDistance=6,traversalBuffer=.2f,exitOffset=.03f;
     [Tooltip("Optional moving reference. Defaults to parent body.")] public Rigidbody referenceBody;
     BoxCollider gate;
+    internal bool IsGate(Collider c)=>c==(gate?gate:GetComponent<BoxCollider>());
     Matrix4x4 previous;
     Vector3 lastPosition,linear,angular;
     Quaternion lastRotation;
@@ -43,6 +45,7 @@ public sealed class PortalComponent : MonoBehaviour,IInteractable
     void OnEnable()
     {
         gate=GetComponent<BoxCollider>();
+        PassageContact.Apply(gate);
         if(!referenceBody) referenceBody=GetComponentInParent<Rigidbody>();
         previous=transform.worldToLocalMatrix;
         lastPosition=transform.position;lastRotation=transform.rotation;
@@ -68,9 +71,14 @@ public sealed class PortalComponent : MonoBehaviour,IInteractable
     [ContextMenu("Toggle passage")]
     void TogglePassage()
     {
-        isOpen=!isOpen;
+        SetOpen(!isOpen);
+    }
+
+    public void SetOpen(bool value)
+    {
+        isOpen=value;
         if(destination && destination.destination==this) destination.isOpen=isOpen;
-        if(Application.isPlaying) UpdateGate();
+        if(Application.isPlaying) {UpdateGate();if(destination) destination.UpdateGate();}
     }
 
     void UpdateGate()
@@ -125,7 +133,9 @@ public sealed class PortalComponent : MonoBehaviour,IInteractable
     internal bool TryTransfer(SpatialEntity e,Vector3? crossing)
     {
         if(!isActiveAndEnabled || !CanDepart || !e || !e.isActiveAndEnabled || e.space!=sourceSpace ||
-            (allowedEntityMask.value & (1<<e.gameObject.layer))==0 || e.LastExit==this)
+            (allowedEntityMask.value & (1<<e.gameObject.layer))==0 ||
+            (e.LastExit==this && !(crossing.HasValue && e.Controller && traversal==TraversalMode.Automatic &&
+                destination.traversal==TraversalMode.Automatic && bidirectional)))
             return Fail("Passage unavailable");
         var center=e.Center;
         Vector3 local=transform.InverseTransformPoint(center);
@@ -135,6 +145,8 @@ public sealed class PortalComponent : MonoBehaviour,IInteractable
         var contact=crossing??(center-transform.forward*local.z);
         if(!FitsOpening(contact,extent,Quaternion.identity) || !FitsOpening(center,extent,Quaternion.identity))
             return Fail("Opening too small");
+        if(traversal==TraversalMode.Interaction && !e.ClearPath(center,contact,Quaternion.identity,this,destination))
+            return Fail("Entrance blocked");
         var q=Mapping;
         var rotation=preserveRotation?q:Quaternion.identity;
         // An upright controller cannot rotate the eye-to-centre vector like a rigid body.

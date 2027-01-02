@@ -173,6 +173,16 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""Sprint"",
+                    ""type"": ""Button"",
+                    ""id"": ""1428d49f-db43-475c-a043-2c66fd71c6c7"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""ItemModifier"",
                     ""type"": ""Button"",
                     ""id"": ""1ad99086-fb58-4029-b35a-df00db18b4f9"",
@@ -404,6 +414,17 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""8c638701-a150-4b06-9d5c-b47d9662e8c2"",
+                    ""path"": ""<Keyboard>/leftShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Sprint"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""3f196c3c-bd0d-4f0b-94eb-c6dd7aaecf2c"",
                     ""path"": ""<Keyboard>/leftShift"",
                     ""interactions"": """",
@@ -436,6 +457,329 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
                     ""isPartOfComposite"": false
                 }
             ]
+        },
+        {
+            ""name"": ""Structure"",
+            ""id"": ""e02b446c-014e-4e65-b40f-4e2fdd51209a"",
+            ""actions"": [
+                {
+                    ""name"": ""Forward"",
+                    ""type"": ""Button"",
+                    ""id"": ""9410b296-dbdc-479c-8bb7-ad5cf543b401"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Backward"",
+                    ""type"": ""Button"",
+                    ""id"": ""50324af6-9291-443b-a6b8-0d63d0851bb6"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Left"",
+                    ""type"": ""Button"",
+                    ""id"": ""c32c1f1d-69dd-4f7e-9f02-d68319e658fc"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Right"",
+                    ""type"": ""Button"",
+                    ""id"": ""bc7f85c5-7f77-4edd-a9b0-9caabe7a4380"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Up"",
+                    ""type"": ""Button"",
+                    ""id"": ""3931ef8b-b0e6-40fc-8706-52ed29bc8c77"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Down"",
+                    ""type"": ""Button"",
+                    ""id"": ""fdc635c7-7a1b-494d-943b-f5fd019be612"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""YawLeft"",
+                    ""type"": ""Button"",
+                    ""id"": ""38d63252-b3a2-4f23-8b31-1e77ae50ee10"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""YawRight"",
+                    ""type"": ""Button"",
+                    ""id"": ""f39e32ac-b798-42e8-8818-05a97b58a225"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""PitchUp"",
+                    ""type"": ""Button"",
+                    ""id"": ""1d6486fa-8cde-45c6-8b0a-c494702cdef9"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""PitchDown"",
+                    ""type"": ""Button"",
+                    ""id"": ""bcbfb999-3d4e-4d6f-b7bd-d643f83c0a9d"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""RollLeft"",
+                    ""type"": ""Button"",
+                    ""id"": ""8548d957-edd2-4444-bb95-58f2ffcb62bf"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""RollRight"",
+                    ""type"": ""Button"",
+                    ""id"": ""5717ed4d-4957-4663-997a-3723204d0250"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Leave"",
+                    ""type"": ""Button"",
+                    ""id"": ""5bf45316-d72d-4700-91b1-48586d3355c7"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Observe"",
+                    ""type"": ""Button"",
+                    ""id"": ""92ab1353-9731-47a4-914d-7386e9bf82af"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Look"",
+                    ""type"": ""Value"",
+                    ""id"": ""4e8ae501-88e8-4b78-bf7c-65f766b4dc34"",
+                    ""expectedControlType"": ""Vector2"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": true,
+                    ""priority"": 0
+                }
+            ],
+            ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""4077b54e-54db-4829-977a-3e8c4d0e9423"",
+                    ""path"": ""<Keyboard>/w"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Forward"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e54c165d-31e0-4e39-ada6-365a0f2b8e7f"",
+                    ""path"": ""<Keyboard>/s"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Backward"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a8fd9df4-dbc4-400a-98c2-ab8126d1ca5c"",
+                    ""path"": ""<Keyboard>/a"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Left"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""3e053c0a-ace3-4487-8d01-e90e3f04aa76"",
+                    ""path"": ""<Keyboard>/d"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Right"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""41cc9476-a82e-4380-954d-66c260ef4c03"",
+                    ""path"": ""<Keyboard>/space"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Up"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""1ec5f986-f62e-4f41-8795-f72e3d8554fc"",
+                    ""path"": ""<Keyboard>/leftCtrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Down"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e3ccc003-05ad-46ef-b25f-f971a9fb5de0"",
+                    ""path"": ""<Keyboard>/q"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""YawLeft"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e4dae340-c83f-4574-8b54-daaef0b4387c"",
+                    ""path"": ""<Keyboard>/e"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""YawRight"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""04493d5b-cb25-4311-af3e-4591d19dbb88"",
+                    ""path"": ""<Keyboard>/upArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PitchUp"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e1eb51ee-1d5d-4e08-9b11-857277127520"",
+                    ""path"": ""<Keyboard>/downArrow"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""PitchDown"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""00f668a1-3eb7-4577-becb-8189be491e3c"",
+                    ""path"": ""<Keyboard>/z"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""RollLeft"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""807e9f14-6fe3-4d06-a672-97a498467345"",
+                    ""path"": ""<Keyboard>/c"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""RollRight"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ef7c1714-5209-4561-a5c7-2383eb3b69e3"",
+                    ""path"": ""<Keyboard>/escape"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Leave"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""542a60f9-4ee3-42b3-85ee-088c74c5b846"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Observe"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""423c7977-c747-4ed3-9745-6b966c0fc3d6"",
+                    ""path"": ""<Mouse>/delta"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Look"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                }
+            ]
         }
     ],
     ""controlSchemes"": []
@@ -450,14 +794,33 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         m_Player_SelectSlot = m_Player.FindAction("SelectSlot", throwIfNotFound: true);
         m_Player_ToggleInventory = m_Player.FindAction("ToggleInventory", throwIfNotFound: true);
         m_Player_InventoryPointer = m_Player.FindAction("InventoryPointer", throwIfNotFound: true);
+        m_Player_Sprint = m_Player.FindAction("Sprint", throwIfNotFound: true);
         m_Player_ItemModifier = m_Player.FindAction("ItemModifier", throwIfNotFound: true);
         m_Player_Grab = m_Player.FindAction("Grab", throwIfNotFound: true);
         m_Player_GrabDistance = m_Player.FindAction("GrabDistance", throwIfNotFound: true);
+        // Structure
+        m_Structure = asset.FindActionMap("Structure", throwIfNotFound: true);
+        m_Structure_Forward = m_Structure.FindAction("Forward", throwIfNotFound: true);
+        m_Structure_Backward = m_Structure.FindAction("Backward", throwIfNotFound: true);
+        m_Structure_Left = m_Structure.FindAction("Left", throwIfNotFound: true);
+        m_Structure_Right = m_Structure.FindAction("Right", throwIfNotFound: true);
+        m_Structure_Up = m_Structure.FindAction("Up", throwIfNotFound: true);
+        m_Structure_Down = m_Structure.FindAction("Down", throwIfNotFound: true);
+        m_Structure_YawLeft = m_Structure.FindAction("YawLeft", throwIfNotFound: true);
+        m_Structure_YawRight = m_Structure.FindAction("YawRight", throwIfNotFound: true);
+        m_Structure_PitchUp = m_Structure.FindAction("PitchUp", throwIfNotFound: true);
+        m_Structure_PitchDown = m_Structure.FindAction("PitchDown", throwIfNotFound: true);
+        m_Structure_RollLeft = m_Structure.FindAction("RollLeft", throwIfNotFound: true);
+        m_Structure_RollRight = m_Structure.FindAction("RollRight", throwIfNotFound: true);
+        m_Structure_Leave = m_Structure.FindAction("Leave", throwIfNotFound: true);
+        m_Structure_Observe = m_Structure.FindAction("Observe", throwIfNotFound: true);
+        m_Structure_Look = m_Structure.FindAction("Look", throwIfNotFound: true);
     }
 
     ~@PlayerControls()
     {
         UnityEngine.Debug.Assert(!m_Player.enabled, "This will cause a leak and performance issues, PlayerControls.Player.Disable() has not been called.");
+        UnityEngine.Debug.Assert(!m_Structure.enabled, "This will cause a leak and performance issues, PlayerControls.Structure.Disable() has not been called.");
     }
 
     /// <summary>
@@ -541,6 +904,7 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_SelectSlot;
     private readonly InputAction m_Player_ToggleInventory;
     private readonly InputAction m_Player_InventoryPointer;
+    private readonly InputAction m_Player_Sprint;
     private readonly InputAction m_Player_ItemModifier;
     private readonly InputAction m_Player_Grab;
     private readonly InputAction m_Player_GrabDistance;
@@ -587,6 +951,10 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/InventoryPointer".
         /// </summary>
         public InputAction @InventoryPointer => m_Wrapper.m_Player_InventoryPointer;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/Sprint".
+        /// </summary>
+        public InputAction @Sprint => m_Wrapper.m_Player_Sprint;
         /// <summary>
         /// Provides access to the underlying input action "Player/ItemModifier".
         /// </summary>
@@ -649,6 +1017,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @InventoryPointer.started += instance.OnInventoryPointer;
             @InventoryPointer.performed += instance.OnInventoryPointer;
             @InventoryPointer.canceled += instance.OnInventoryPointer;
+            @Sprint.started += instance.OnSprint;
+            @Sprint.performed += instance.OnSprint;
+            @Sprint.canceled += instance.OnSprint;
             @ItemModifier.started += instance.OnItemModifier;
             @ItemModifier.performed += instance.OnItemModifier;
             @ItemModifier.canceled += instance.OnItemModifier;
@@ -693,6 +1064,9 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
             @InventoryPointer.started -= instance.OnInventoryPointer;
             @InventoryPointer.performed -= instance.OnInventoryPointer;
             @InventoryPointer.canceled -= instance.OnInventoryPointer;
+            @Sprint.started -= instance.OnSprint;
+            @Sprint.performed -= instance.OnSprint;
+            @Sprint.canceled -= instance.OnSprint;
             @ItemModifier.started -= instance.OnItemModifier;
             @ItemModifier.performed -= instance.OnItemModifier;
             @ItemModifier.canceled -= instance.OnItemModifier;
@@ -735,6 +1109,256 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
     /// Provides a new <see cref="PlayerActions" /> instance referencing this action map.
     /// </summary>
     public PlayerActions @Player => new PlayerActions(this);
+
+    // Structure
+    private readonly InputActionMap m_Structure;
+    private List<IStructureActions> m_StructureActionsCallbackInterfaces = new List<IStructureActions>();
+    private readonly InputAction m_Structure_Forward;
+    private readonly InputAction m_Structure_Backward;
+    private readonly InputAction m_Structure_Left;
+    private readonly InputAction m_Structure_Right;
+    private readonly InputAction m_Structure_Up;
+    private readonly InputAction m_Structure_Down;
+    private readonly InputAction m_Structure_YawLeft;
+    private readonly InputAction m_Structure_YawRight;
+    private readonly InputAction m_Structure_PitchUp;
+    private readonly InputAction m_Structure_PitchDown;
+    private readonly InputAction m_Structure_RollLeft;
+    private readonly InputAction m_Structure_RollRight;
+    private readonly InputAction m_Structure_Leave;
+    private readonly InputAction m_Structure_Observe;
+    private readonly InputAction m_Structure_Look;
+    /// <summary>
+    /// Provides access to input actions defined in input action map "Structure".
+    /// </summary>
+    public struct StructureActions
+    {
+        private @PlayerControls m_Wrapper;
+
+        /// <summary>
+        /// Construct a new instance of the input action map wrapper class.
+        /// </summary>
+        public StructureActions(@PlayerControls wrapper) { m_Wrapper = wrapper; }
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Forward".
+        /// </summary>
+        public InputAction @Forward => m_Wrapper.m_Structure_Forward;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Backward".
+        /// </summary>
+        public InputAction @Backward => m_Wrapper.m_Structure_Backward;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Left".
+        /// </summary>
+        public InputAction @Left => m_Wrapper.m_Structure_Left;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Right".
+        /// </summary>
+        public InputAction @Right => m_Wrapper.m_Structure_Right;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Up".
+        /// </summary>
+        public InputAction @Up => m_Wrapper.m_Structure_Up;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Down".
+        /// </summary>
+        public InputAction @Down => m_Wrapper.m_Structure_Down;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/YawLeft".
+        /// </summary>
+        public InputAction @YawLeft => m_Wrapper.m_Structure_YawLeft;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/YawRight".
+        /// </summary>
+        public InputAction @YawRight => m_Wrapper.m_Structure_YawRight;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/PitchUp".
+        /// </summary>
+        public InputAction @PitchUp => m_Wrapper.m_Structure_PitchUp;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/PitchDown".
+        /// </summary>
+        public InputAction @PitchDown => m_Wrapper.m_Structure_PitchDown;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/RollLeft".
+        /// </summary>
+        public InputAction @RollLeft => m_Wrapper.m_Structure_RollLeft;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/RollRight".
+        /// </summary>
+        public InputAction @RollRight => m_Wrapper.m_Structure_RollRight;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Leave".
+        /// </summary>
+        public InputAction @Leave => m_Wrapper.m_Structure_Leave;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Observe".
+        /// </summary>
+        public InputAction @Observe => m_Wrapper.m_Structure_Observe;
+        /// <summary>
+        /// Provides access to the underlying input action "Structure/Look".
+        /// </summary>
+        public InputAction @Look => m_Wrapper.m_Structure_Look;
+        /// <summary>
+        /// Provides access to the underlying input action map instance.
+        /// </summary>
+        public InputActionMap Get() { return m_Wrapper.m_Structure; }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
+        public void Enable() { Get().Enable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
+        public void Disable() { Get().Disable(); }
+        /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
+        public bool enabled => Get().enabled;
+        /// <summary>
+        /// Implicitly converts an <see ref="StructureActions" /> to an <see ref="InputActionMap" /> instance.
+        /// </summary>
+        public static implicit operator InputActionMap(StructureActions set) { return set.Get(); }
+        /// <summary>
+        /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <param name="instance">Callback instance.</param>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
+        /// </remarks>
+        /// <seealso cref="StructureActions" />
+        public void AddCallbacks(IStructureActions instance)
+        {
+            if (instance == null || m_Wrapper.m_StructureActionsCallbackInterfaces.Contains(instance)) return;
+            m_Wrapper.m_StructureActionsCallbackInterfaces.Add(instance);
+            @Forward.started += instance.OnForward;
+            @Forward.performed += instance.OnForward;
+            @Forward.canceled += instance.OnForward;
+            @Backward.started += instance.OnBackward;
+            @Backward.performed += instance.OnBackward;
+            @Backward.canceled += instance.OnBackward;
+            @Left.started += instance.OnLeft;
+            @Left.performed += instance.OnLeft;
+            @Left.canceled += instance.OnLeft;
+            @Right.started += instance.OnRight;
+            @Right.performed += instance.OnRight;
+            @Right.canceled += instance.OnRight;
+            @Up.started += instance.OnUp;
+            @Up.performed += instance.OnUp;
+            @Up.canceled += instance.OnUp;
+            @Down.started += instance.OnDown;
+            @Down.performed += instance.OnDown;
+            @Down.canceled += instance.OnDown;
+            @YawLeft.started += instance.OnYawLeft;
+            @YawLeft.performed += instance.OnYawLeft;
+            @YawLeft.canceled += instance.OnYawLeft;
+            @YawRight.started += instance.OnYawRight;
+            @YawRight.performed += instance.OnYawRight;
+            @YawRight.canceled += instance.OnYawRight;
+            @PitchUp.started += instance.OnPitchUp;
+            @PitchUp.performed += instance.OnPitchUp;
+            @PitchUp.canceled += instance.OnPitchUp;
+            @PitchDown.started += instance.OnPitchDown;
+            @PitchDown.performed += instance.OnPitchDown;
+            @PitchDown.canceled += instance.OnPitchDown;
+            @RollLeft.started += instance.OnRollLeft;
+            @RollLeft.performed += instance.OnRollLeft;
+            @RollLeft.canceled += instance.OnRollLeft;
+            @RollRight.started += instance.OnRollRight;
+            @RollRight.performed += instance.OnRollRight;
+            @RollRight.canceled += instance.OnRollRight;
+            @Leave.started += instance.OnLeave;
+            @Leave.performed += instance.OnLeave;
+            @Leave.canceled += instance.OnLeave;
+            @Observe.started += instance.OnObserve;
+            @Observe.performed += instance.OnObserve;
+            @Observe.canceled += instance.OnObserve;
+            @Look.started += instance.OnLook;
+            @Look.performed += instance.OnLook;
+            @Look.canceled += instance.OnLook;
+        }
+
+        /// <summary>
+        /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+        /// </summary>
+        /// <remarks>
+        /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
+        /// </remarks>
+        /// <seealso cref="StructureActions" />
+        private void UnregisterCallbacks(IStructureActions instance)
+        {
+            @Forward.started -= instance.OnForward;
+            @Forward.performed -= instance.OnForward;
+            @Forward.canceled -= instance.OnForward;
+            @Backward.started -= instance.OnBackward;
+            @Backward.performed -= instance.OnBackward;
+            @Backward.canceled -= instance.OnBackward;
+            @Left.started -= instance.OnLeft;
+            @Left.performed -= instance.OnLeft;
+            @Left.canceled -= instance.OnLeft;
+            @Right.started -= instance.OnRight;
+            @Right.performed -= instance.OnRight;
+            @Right.canceled -= instance.OnRight;
+            @Up.started -= instance.OnUp;
+            @Up.performed -= instance.OnUp;
+            @Up.canceled -= instance.OnUp;
+            @Down.started -= instance.OnDown;
+            @Down.performed -= instance.OnDown;
+            @Down.canceled -= instance.OnDown;
+            @YawLeft.started -= instance.OnYawLeft;
+            @YawLeft.performed -= instance.OnYawLeft;
+            @YawLeft.canceled -= instance.OnYawLeft;
+            @YawRight.started -= instance.OnYawRight;
+            @YawRight.performed -= instance.OnYawRight;
+            @YawRight.canceled -= instance.OnYawRight;
+            @PitchUp.started -= instance.OnPitchUp;
+            @PitchUp.performed -= instance.OnPitchUp;
+            @PitchUp.canceled -= instance.OnPitchUp;
+            @PitchDown.started -= instance.OnPitchDown;
+            @PitchDown.performed -= instance.OnPitchDown;
+            @PitchDown.canceled -= instance.OnPitchDown;
+            @RollLeft.started -= instance.OnRollLeft;
+            @RollLeft.performed -= instance.OnRollLeft;
+            @RollLeft.canceled -= instance.OnRollLeft;
+            @RollRight.started -= instance.OnRollRight;
+            @RollRight.performed -= instance.OnRollRight;
+            @RollRight.canceled -= instance.OnRollRight;
+            @Leave.started -= instance.OnLeave;
+            @Leave.performed -= instance.OnLeave;
+            @Leave.canceled -= instance.OnLeave;
+            @Observe.started -= instance.OnObserve;
+            @Observe.performed -= instance.OnObserve;
+            @Observe.canceled -= instance.OnObserve;
+            @Look.started -= instance.OnLook;
+            @Look.performed -= instance.OnLook;
+            @Look.canceled -= instance.OnLook;
+        }
+
+        /// <summary>
+        /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="StructureActions.UnregisterCallbacks(IStructureActions)" />.
+        /// </summary>
+        /// <seealso cref="StructureActions.UnregisterCallbacks(IStructureActions)" />
+        public void RemoveCallbacks(IStructureActions instance)
+        {
+            if (m_Wrapper.m_StructureActionsCallbackInterfaces.Remove(instance))
+                UnregisterCallbacks(instance);
+        }
+
+        /// <summary>
+        /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
+        /// </summary>
+        /// <remarks>
+        /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
+        /// </remarks>
+        /// <seealso cref="StructureActions.AddCallbacks(IStructureActions)" />
+        /// <seealso cref="StructureActions.RemoveCallbacks(IStructureActions)" />
+        /// <seealso cref="StructureActions.UnregisterCallbacks(IStructureActions)" />
+        public void SetCallbacks(IStructureActions instance)
+        {
+            foreach (var item in m_Wrapper.m_StructureActionsCallbackInterfaces)
+                UnregisterCallbacks(item);
+            m_Wrapper.m_StructureActionsCallbackInterfaces.Clear();
+            AddCallbacks(instance);
+        }
+    }
+    /// <summary>
+    /// Provides a new <see cref="StructureActions" /> instance referencing this action map.
+    /// </summary>
+    public StructureActions @Structure => new StructureActions(this);
     /// <summary>
     /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Player" which allows adding and removing callbacks.
     /// </summary>
@@ -799,6 +1423,13 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnInventoryPointer(InputAction.CallbackContext context);
         /// <summary>
+        /// Method invoked when associated input action "Sprint" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnSprint(InputAction.CallbackContext context);
+        /// <summary>
         /// Method invoked when associated input action "ItemModifier" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
@@ -819,5 +1450,118 @@ public partial class @PlayerControls: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnGrabDistance(InputAction.CallbackContext context);
+    }
+    /// <summary>
+    /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Structure" which allows adding and removing callbacks.
+    /// </summary>
+    /// <seealso cref="StructureActions.AddCallbacks(IStructureActions)" />
+    /// <seealso cref="StructureActions.RemoveCallbacks(IStructureActions)" />
+    public interface IStructureActions
+    {
+        /// <summary>
+        /// Method invoked when associated input action "Forward" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnForward(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Backward" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnBackward(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Left" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnLeft(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Right" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnRight(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Up" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnUp(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Down" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDown(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "YawLeft" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnYawLeft(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "YawRight" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnYawRight(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "PitchUp" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPitchUp(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "PitchDown" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnPitchDown(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "RollLeft" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnRollLeft(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "RollRight" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnRollRight(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Leave" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnLeave(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Observe" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnObserve(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "Look" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnLook(InputAction.CallbackContext context);
     }
 }

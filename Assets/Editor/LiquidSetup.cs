@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>Monta a água na cena aberta ou completa a instância selecionada com um único Undo.</summary>
 internal static class LiquidSetup
 {
-    private const string Menu="GameObject/Deep Waters/Água dinâmica";
+    private const string Menu="Tools/Deep Waters/Água dinâmica";
     private const string Asset="Assets/Blueprints/Liquids/Water.asset";
 
     [MenuItem(Menu,true)]

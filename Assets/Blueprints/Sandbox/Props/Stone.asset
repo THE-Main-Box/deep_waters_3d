@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 002495e6bacf43c9a9cee99ce76387bb, type: 3}
+  m_Name: Stone
+  m_EditorClassIdentifier: Assembly-CSharp::AssetDefinition
+  id: 3580c740026c4f84aa3009b2e22e892b
+  displayName: Basalt
+  tags: []
+  source: 0
+  prefabs: []
+  meshes: []
+  generator: {fileID: 11400000, guid: efdbc875529127b5cba703e0dad52915, type: 2}
+  variants: 4
+  seed: Stone
+  surface: {fileID: 11400000, guid: 88c3a511dd06c02a4982bc5e927e70c3, type: 2}
+  materials: []
+  scale: {x: 1, y: 1, z: 1}
+  collision: 0

@@ -10,7 +10,25 @@ public sealed partial class ConstructionWindow
     int faceIndex;
     string filter="";
     Side faceSide;
-    FaceOpening? cut;
+    FaceOpening? previewCut;
+    string cutIssue;
+    // Only validate when the draft rectangle changes, never per Scene View repaint.
+    internal FaceOpening? cut
+    {
+        get=>previewCut;
+        set
+        {
+            previewCut=value;
+            cutIssue=null;
+            if(!value.HasValue) return;
+            var f=value.Value;
+            cutIssue=Node.OpeningProblem(draft,ref f);
+            previewCut=f;
+            if(cutIssue!=null || !Node.Attached(f.id)) return;
+            f.side=f.side==Side.Interior?Side.Exterior:Side.Interior;
+            cutIssue=Node.OpeningProblem(draft,ref f);
+        }
+    }
     B.Access anchor;
     FaceOpening SelectedFace=>Node.Face(cell.Value,dirs[faceIndex],faceSide);
 
@@ -37,7 +55,7 @@ public sealed partial class ConstructionWindow
         var type=draft.models.Part(Node.GetPart(cell.Value).type);
         if(faceSide==Side.Interior?type.interiorPrefab:type.prefab)
         {EditorGUILayout.HelpBox("Custom prefab • use a matching variant.",MessageType.Info);return;}
-        if(Node.pool?.Owns(selectedFace.cell,selectedFace.normal)==true)
+        if(Node.AtPool(selectedFace.cell)?.Owns(selectedFace.cell,selectedFace.normal)==true)
         {EditorGUILayout.HelpBox("Use Edit moonpool to resize this floor.",MessageType.Info);return;}
         if(!cut.HasValue)
         {
@@ -65,21 +83,30 @@ public sealed partial class ConstructionWindow
             f.size=EditorGUILayout.Vector2Field("Width / height (m)",f.size);
             f.margin=EditorGUILayout.FloatField("Minimum rim",f.margin);
             if(GUILayout.Button("Rotate rectangle 90°")) f.size=new(f.size.y,f.size.x);
-            bool valid=f.Valid(draft.cellSize);
-            if(!valid) EditorGUILayout.HelpBox("Invalid opening • check dimensions and rim.",MessageType.Warning);
-            if(!cut.Value.Equals(f)) SceneView.RepaintAll();
-            cut=f;
+            cutSnap=(CutSnap)EditorGUILayout.EnumPopup("Handle snap",cutSnap);
+            if(cutSnap==CutSnap.Distance) snap.x=Mathf.Max(.001f,EditorGUILayout.FloatField("Step (m)",snap.x));
+            if(cutSnap==CutSnap.Tile) f.margin=0;
+            if(!cut.Value.Equals(f)) {cut=f; SceneView.RepaintAll();}
+            f=cut.Value;
+            bool valid=cutIssue==null;
+            EditorGUILayout.HelpBox("Drag the center to move or a square to resize. Green panels remain solid.",MessageType.Info);
+            if(frame)
+            {
+                if(GUILayout.Button("Inspect in main scene")) ClosePreview();
+            }
+            else context=(StructureComponent)EditorGUILayout.ObjectField("Scene context",context,typeof(StructureComponent),true);
+            if(!valid) EditorGUILayout.HelpBox(cutIssue,MessageType.Warning);
             using(new EditorGUI.DisabledScope(!valid))
             {
                 if(GUILayout.Button("Confirm opening")) CommitFace(f);
-                if(!shared && GUILayout.Button("Cut both sides + create portal pair")) CreatePair(f);
+                if(!shared && !Node.Attached(face.id) && GUILayout.Button("Cut both sides + create portal pair")) CreatePair(f);
             }
             if(GUILayout.Button("Cancel preview")) {cut=null;SceneView.RepaintAll();}
         }
         else
         {
             if(face.partial && GUILayout.Button("Remove opening")) {face.partial=false;face.state=FaceState.Closed;CommitFace(face);}
-            if(!shared && GUILayout.Button(face.partial?"Create portal pair from cut":"Open full face + create portal pair"))
+            if(!shared && !Node.Attached(face.id) && GUILayout.Button(face.partial?"Create portal pair from cut":"Open full face + create portal pair"))
                 CreatePair(face);
             using(new EditorGUI.DisabledScope(!Node.OpenFace(draft.models,face)))
                 if(GUILayout.Button("Place portal anchor on face"))
@@ -100,7 +127,7 @@ public sealed partial class ConstructionWindow
     {
         Record();
         foreach(var d in dirs)
-            if(Node.pool?.Owns(cell.Value,d)!=true)
+            if(Node.AtPool(cell.Value)?.Owns(cell.Value,d)!=true)
                 for(int i=0;i<2;i++)
                     Node.SetFace(draft,new FaceOpening{cell=cell.Value,normal=d,side=(Side)i});
         cut=null;Refresh();
@@ -133,12 +160,18 @@ public sealed partial class ConstructionWindow
         Repaint();SceneView.RepaintAll();
     }
 
-    void CommitFace(FaceOpening f)
+    internal void CommitFace(FaceOpening f)
     {
         Record();
-        if(!Node.SetFace(draft,f)) ShowNotification(new GUIContent("Invalid opening or custom prefab"));
-        else if(frame) { (f.side==Side.Interior?inside:outside).Build(draft,Node); Arrange(); }
+        if(!Node.SetFace(draft,f)) {ShowNotification(new GUIContent("Check both sides of the opening"));return;}
+        else if(frame)
+        {
+            if(Node.Attached(f.id) || !f.partial) Refresh();
+            else {(f.side==Side.Interior?inside:outside).Build(draft,Node);Arrange();}
+        }
+        if(f.partial && f.Measure(draft.cellSize)) cell=f.Tile(f.first.x,f.first.y);
         cut=null;
+        SceneView.RepaintAll();
     }
 
     void RecordAnchor()
@@ -165,7 +198,7 @@ public sealed partial class ConstructionWindow
             if(!EditorUtility.DisplayDialog("Remove moonpool?",
                 "Remove both portals, local water and platform and reset the floor?", "Remove moonpool","Cancel")) return;
             Record();
-            Node.pool.Remove(Node);
+            Node.PoolFor(anchor).Remove(Node);
             Cancel();
             Refresh();
             return;
@@ -210,13 +243,22 @@ public sealed partial class ConstructionWindow
         if(GUILayout.Button(well?"Delete moonpool…":"Delete anchor")) {DeleteAnchor();return;}
         if(well && GUILayout.Button("Edit moonpool"))
         {
+            var wellPool=Node.PoolFor(anchor);
             Cancel();
             ShowPanel(Panel.Edit);
-            cell=Node.pool.cell;
-            pendingPool=JsonUtility.FromJson<Moonpool>(JsonUtility.ToJson(Node.pool));
+            cell=wellPool.cell;
+            pendingPool=JsonUtility.FromJson<Moonpool>(JsonUtility.ToJson(wellPool));
             return;
         }
-        if(!well && other!=null && other.side!=anchor.side)
+        bool attached=Node.GetOpening(anchor,out var opening);
+        if(attached && !well && GUILayout.Button("Edit linked opening"))
+        {
+            Cancel();ShowPanel(Panel.Edit);cell=opening.Tile(opening.first.x,opening.first.y);
+            ChooseFace(System.Array.IndexOf(dirs,opening.normal),opening.side);
+            if(opening.partial) cut=opening;
+            return;
+        }
+        if(!well && !attached && other!=null && other.side!=anchor.side)
         {
             bool linked=Node.PositionsLinked(anchor);
             if(EditorGUILayout.ToggleLeft("Match local position",linked)!=linked)
@@ -233,8 +275,9 @@ public sealed partial class ConstructionWindow
         bool open=EditorGUILayout.Toggle("Open",anchor.open);
         bool both=EditorGUILayout.Toggle("Allow return",anchor.bidirectional);
         var traversal=(TraversalMode)EditorGUILayout.EnumPopup("Traversal",anchor.traversal);
+        var depth=EditorGUILayout.Slider("Visual transition (m)",anchor.transitionDepth,0,.1f);
         var rendering=(PortalViewMode)EditorGUILayout.EnumPopup("View through",anchor.view);
-        EditorGUI.BeginDisabledGroup(well);
+        EditorGUI.BeginDisabledGroup(well || attached);
         var pos=EditorGUILayout.Vector3Field("Anchor position",anchor.position);
         var rot=EditorGUILayout.Vector3Field("Orientation",anchor.rotation.eulerAngles);
         var size=EditorGUILayout.Vector2Field("Width / height",anchor.dimensions);
@@ -243,7 +286,7 @@ public sealed partial class ConstructionWindow
         {
             RecordAnchor();
             anchor.portal=enabledPortal;anchor.open=open;anchor.bidirectional=both;
-            anchor.traversal=traversal;anchor.view=rendering;
+            anchor.transitionDepth=depth;anchor.traversal=traversal;anchor.view=rendering;
             Node.MoveAnchor(anchor,pos);
             if(rot!=anchor.rotation.eulerAngles) anchor.rotation=Quaternion.Euler(rot);
             if(size!=anchor.dimensions)
@@ -270,7 +313,7 @@ public sealed partial class ConstructionWindow
         {
             EditorGUILayout.HelpBox("No destination. Choose a free anchor.",MessageType.Warning);
             foreach(var a in Node.access)
-                if(a!=anchor && !Node.IsPoolAnchor(a) && string.IsNullOrEmpty(a.linkedId) && GUILayout.Button("Connect → "+AnchorLabel(Node,a)))
+                if(a!=anchor && !Node.IsPoolAnchor(a) && (a.openingId==anchor.openingId || (!attached && string.IsNullOrEmpty(a.openingId))) && string.IsNullOrEmpty(a.linkedId) && GUILayout.Button("Connect → "+AnchorLabel(Node,a)))
                 {
                     bool align=anchor.side!=a.side && (anchor.position==a.position ||
                         EditorUtility.DisplayDialog("Match local position?","Move the destination to "+anchor.position+" in its own node?","Match","Keep offset"));
@@ -281,7 +324,93 @@ public sealed partial class ConstructionWindow
         {
             if(other.dimensions!=anchor.dimensions || other.linkedId!=anchor.id)
                 EditorGUILayout.HelpBox("Dimensions or reciprocal link mismatch.",MessageType.Warning);
-            if(GUILayout.Button("Disconnect "+Short(other.id))) {RecordAnchor();other.linkedId=anchor.linkedId=null;}
+            if(!well && GUILayout.Button("Disconnect "+Short(other.id))) {RecordAnchor();other.linkedId=anchor.linkedId=null;}
+        }
+    }
+
+    enum CutSnap { Off, Distance, Tile }
+    CutSnap cutSnap;
+    StructureComponent context;
+    readonly Vector3[] panelCorners=new Vector3[4];
+
+    float SnapEdge(float value,float pitch)
+    {
+        if(cutSnap==CutSnap.Tile) return (Mathf.Round(value/pitch-.5f)+.5f)*pitch;
+        return cutSnap==CutSnap.Distance && snap.x>0?Mathf.Round(value/snap.x)*snap.x:value;
+    }
+
+    void CutHandles(FaceOpening f)
+    {
+        var center=f.Point(draft.cellSize);
+        Vector3 u=default,v=default;
+        u[f.U]=v[f.V]=1;
+        var pitch=f.Span(draft.cellSize);
+        float radius=HandleUtility.GetHandleSize(center)*.08f;
+        EditorGUI.BeginChangeCheck();
+        var delta=Handles.Slider2D(center,Vector3.Cross(u,v),u,v,radius,Handles.RectangleHandleCap,Vector2.zero)-center;
+        if(EditorGUI.EndChangeCheck())
+        {
+            for(int i=0;i<2;i++)
+            {
+                float low=f.offset[i]-f.size[i]*.5f;
+                f.offset[i]+=SnapEdge(low+delta[i==0?f.U:f.V],pitch[i])-low;
+            }
+            cut=f; Repaint();
+        }
+        for(int i=0;i<2;i++)
+        for(int sign=-1;sign<=1;sign+=2)
+        {
+            var axis=i==0?u:v;
+            var point=center+axis*(sign*f.size[i]*.5f);
+            EditorGUI.BeginChangeCheck();
+            var move=Handles.Slider(point,axis,radius*.72f,Handles.CubeHandleCap,0)-point;
+            if(!EditorGUI.EndChangeCheck()) continue;
+            float edge=f.offset[i]+sign*f.size[i]*.5f;
+            float shift=SnapEdge(edge+Vector3.Dot(move,axis),pitch[i])-edge;
+            f.offset[i]+=shift*.5f;
+            f.size[i]+=sign*shift;
+            cut=f; Repaint();
+        }
+    }
+
+    // Overlay only. Use the generator's solid panels for cut, portal and pool previews.
+    void DrawPanels(FaceOpening f,bool valid)
+    {
+        if(Event.current.type!=EventType.Repaint) return;
+        var grid=draft.cellSize;
+        var center=f.Point(grid);
+        if(!float.IsFinite(center.sqrMagnitude+f.size.sqrMagnitude)) return;
+        Vector3 extent=Vector3.one*.015f;
+        extent[f.U]=Mathf.Abs(f.size.x);extent[f.V]=Mathf.Abs(f.size.y);
+        using(new Handles.DrawingScope(valid?Color.cyan:Color.red))
+        {
+            Handles.DrawWireCube(center,extent);
+            Handles.Label(center+Vector3.up*.12f,$"{f.size.x:F2} × {f.size.y:F2} m");
+            Handles.ArrowHandleCap(0,center,Quaternion.FromToRotation(Vector3.forward,(Vector3)f.normal*(f.side==Side.Interior?-1:1)),.5f,EventType.Repaint);
+        }
+        if(!valid) return;
+        bool shared=Node.GetPart(f.cell+f.normal)!=null;
+        extent[f.Axis]=Mathf.Min(grid[f.Axis],draft.wallThickness);
+        for(int x=f.first.x;x<=f.last.x;x++)
+        for(int y=f.first.y;y<=f.last.y;y++)
+        for(int k=0;k<4;k++)
+        {
+            var tile=f.Tile(x,y);
+            if(!f.Panel(grid,tile,k,out var lo,out var hi)) continue;
+            var p=Vector3.Scale((Vector3)tile+(Vector3)f.normal*.5f,grid);
+            for(int j=0;j<4;j++)
+            {
+                var corner=p;
+                corner[f.U]+=j==1 || j==2?hi.x:lo.x;
+                corner[f.V]+=j>=2?hi.y:lo.y;
+                panelCorners[j]=corner;
+            }
+            p=(panelCorners[0]+panelCorners[2])*.5f;
+            extent[f.U]=hi.x-lo.x;extent[f.V]=hi.y-lo.y;
+            using(new Handles.DrawingScope(new Color(.2f,1,.75f,.22f)))
+                Handles.DrawAAConvexPolygon(panelCorners);
+            using(new Handles.DrawingScope(new Color(.2f,1,.75f,.8f)))
+                Handles.DrawWireCube(shared?p:p-(Vector3)f.normal*(extent[f.Axis]*.5f),extent);
         }
     }
 
@@ -289,6 +418,16 @@ public sealed partial class ConstructionWindow
     {
         if(Event.current.type==EventType.Repaint) DrawPool();
         if(pendingPool!=null) return;
+        if(cut.HasValue)
+        {
+            var f=cut.Value;
+            using(new Handles.DrawingScope(SelectedRoot().localToWorldMatrix))
+            {
+                if(Event.current.type==EventType.Repaint) DrawPanels(f,cutIssue==null);
+                CutHandles(f);
+            }
+            return;
+        }
         if(cell.HasValue && Node.GetPart(cell.Value)!=null)
         {
             for(int i=0;i<6;i++)
@@ -304,7 +443,7 @@ public sealed partial class ConstructionWindow
             var size=face.partial?face.size:face.Span(draft.cellSize);
             Vector3 extent=Vector3.one*.025f;
             extent[face.U]=size.x;extent[face.V]=size.y;
-            using(new Handles.DrawingScope(face.Valid(draft.cellSize)?Color.cyan:Color.red))
+            using(new Handles.DrawingScope(face.Measure(draft.cellSize)?Color.cyan:Color.red))
                 Handles.DrawWireCube(SelectedRoot().TransformPoint(face.Point(draft.cellSize)),extent);
         }
         foreach(var a in Node.access)
@@ -317,6 +456,9 @@ public sealed partial class ConstructionWindow
             {
                 Handles.DrawWireCube(Vector3.zero,new Vector3(a.dimensions.x,a.dimensions.y,.02f));
                 Handles.DrawLine(Vector3.zero,Vector3.forward*.6f);
+                if(showPhysics)
+                    using(new Handles.DrawingScope(Color.magenta))
+                        Handles.DrawWireCube(default,new Vector3(a.dimensions.x,a.dimensions.y,a.transitionDepth*2));
             }
             if(a!=anchor && partTool==null && propTool==null && !cut.HasValue && pendingPool==null)
             {
@@ -329,7 +471,21 @@ public sealed partial class ConstructionWindow
             if(mode==Side.Both)
                 foreach(var b in Node.access) if(b.id==a.linkedId)
                     Handles.DrawDottedLine(pos,(b.side==Side.Exterior?outside.root:inside.root).TransformPoint(b.position),5);
-            if(Node.IsPoolAnchor(a)) continue;
+            if(Node.IsPoolAnchor(a) || Node.GetOpening(a,out _)) continue;
+            if(tool==Tool.Scale)
+            {
+                EditorGUI.BeginChangeCheck();
+                var dimension=Handles.ScaleHandle(new Vector3(a.dimensions.x,a.dimensions.y,1),pos,rot,HandleUtility.GetHandleSize(pos));
+                if(EditorGUI.EndChangeCheck())
+                {
+                    RecordAnchor();
+                    a.dimensions=Vector2.Max((Vector2)dimension,Vector2.one*.1f);
+                    var peer=Node.Peer(a);
+                    if(peer!=null) peer.dimensions=a.dimensions;
+                    Repaint();
+                }
+                continue;
+            }
             EditorGUI.BeginChangeCheck();
             if(tool==Tool.Rotate) rot=Handles.RotationHandle(rot,pos);
             else pos=Handles.PositionHandle(pos,global?Quaternion.identity:rot);
@@ -345,7 +501,7 @@ public sealed partial class ConstructionWindow
     float waterPreview=.25f;
     void PoolEditor()
     {
-        var current=Node.pool;
+        var current=cell.HasValue?Node.AtPool(cell.Value):null;
         if(cell.HasValue && pendingPool==null && GUILayout.Button(current is {enabled:true} ? (current.Contains(cell.Value)?"Edit moonpool":"Move moonpool here") : "Add moonpool"))
         {
             pendingPool=current is {enabled:true}?JsonUtility.FromJson<Moonpool>(JsonUtility.ToJson(current)):new Moonpool();
@@ -358,6 +514,10 @@ public sealed partial class ConstructionWindow
         {
             var p=pendingPool;
             EditorGUI.BeginChangeCheck();
+            p.label=EditorGUILayout.TextField("Name",p.label);
+            p.cell.y=EditorGUILayout.IntField("Floor",p.cell.y);
+            if(p.enabled && GUILayout.Button("Duplicate moonpool"))
+            {p.innerId=p.outerId=null;p.enabled=false;p.cell.x+=p.Tiles.x;}
             p.water=(Liquid)EditorGUILayout.ObjectField("Liquid",p.water,typeof(Liquid),false);
             EditorGUILayout.HelpBox("Click the opposite corner tile in Scene View, or set the footprint below. Zero height is flush with the floor.",MessageType.Info);
             var origin=EditorGUILayout.Vector2IntField("First tile X / Z",new Vector2Int(p.cell.x,p.cell.z));
@@ -390,12 +550,19 @@ public sealed partial class ConstructionWindow
 
     void DrawPool()
     {
-        var p=pendingPool??Node.pool;
+        if(pendingPool!=null) DrawWell(pendingPool);
+        else foreach(var pool in Node.pools) DrawWell(pool);
+    }
+    void DrawWell(Moonpool p)
+    {
         if(p==null || (!p.enabled && pendingPool==null)) return;
         if(pendingPool!=null)
         {
             var span=p.Span(draft.cellSize);
             var root=mode==Side.Exterior?outside.root:inside.root;
+            var floor=p.Floor(draft.cellSize,mode==Side.Exterior?Side.Exterior:Side.Interior);
+            using(new Handles.DrawingScope(root.localToWorldMatrix))
+                DrawPanels(floor,p.Problem(draft,Node)==null && floor.Measure(draft.cellSize));
             var bottom=root.TransformPoint(p.Bottom(draft.cellSize));
             using(new Handles.DrawingScope(p.Problem(draft,Node)==null?Color.green:Color.red))
             {

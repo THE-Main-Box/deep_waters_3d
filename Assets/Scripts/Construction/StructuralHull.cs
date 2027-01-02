@@ -8,6 +8,7 @@ public sealed class StructuralHull : MonoBehaviour
     internal float dryMass;
     internal Vector3 dryMoment;
     internal LiquidInteractionComponent liquid;
+    internal readonly System.Collections.Generic.HashSet<BallastComponent> tanks=new();
     Vector3 previous;
     float lastMass;
     internal void Initialize(Transform interior,float mass,Vector3 moment,LiquidInteractionComponent interaction)
@@ -21,6 +22,12 @@ public sealed class StructuralHull : MonoBehaviour
         if(!cabin || !liquid || dryMass<=0) return;
         var moment=dryMoment;
         float total=dryMass;
+        foreach(var tank in tanks)
+        {
+            if(!tank) continue;
+            total+=tank.Mass;
+            moment+=tank.Center*tank.Mass;
+        }
         foreach(var item in SpatialEntity.Active)
         {
             if(item.space!=cabin || !item.IsCargo) continue;
